@@ -12,17 +12,17 @@ import {
 } from 'lucide-react';
 import type { ToastItem } from '../../types';
 import { PennyMascot, type PennyMood } from './PennyMascot';
-import brandIcon from '../../assets/images/clown_icon.png';
+import brandIcon from '../../assets/images/clown_mascot.png';
 
 export function BrandMark({ className = 'w-8 h-8' }: { className?: string }) {
-  // Same artwork as public/favicon.svg and the home-screen icons (clown mascot on forest green).
+  // Clown mascot without the tile (the favicon/home-screen icons keep the forest-green tile).
   return (
     <img
       src={brandIcon}
       alt=""
       aria-hidden="true"
       draggable={false}
-      className={`${className} select-none rounded-[22%] object-cover`}
+      className={`${className} select-none object-contain`}
     />
   );
 }

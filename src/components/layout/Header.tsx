@@ -154,7 +154,7 @@ export function Header({
 
             {notificationsOpen && (
               <>
-                <div className="absolute right-0 z-40 mt-2 w-80 sm:w-96 rounded-2xl border border-[#E5E1D8] bg-white shadow-xl dark:border-[#223A34] dark:bg-[#132420]">
+                <div className="penny-pop-in absolute right-0 z-40 mt-2 w-80 sm:w-96 rounded-2xl border border-[#E5E1D8] bg-white shadow-xl dark:border-[#223A34] dark:bg-[#132420]">
                   <div className="flex items-center justify-between border-b border-[#EFECE3] px-4 py-3 dark:border-[#1E352F]">
                     <div>
                       <p className="font-display text-sm font-semibold text-[#173D35] dark:text-[#F4F2EC]">
@@ -342,7 +342,7 @@ export function Header({
               <div
                 role="menu"
                 aria-label={t('shell.header.accountMenu')}
-                className="absolute right-0 z-40 mt-2 w-56 rounded-2xl border border-[#E5E1D8] bg-white py-1.5 shadow-xl dark:border-[#223A34] dark:bg-[#132420]"
+                className="penny-pop-in absolute right-0 z-40 mt-2 w-56 rounded-2xl border border-[#E5E1D8] bg-white py-1.5 shadow-xl dark:border-[#223A34] dark:bg-[#132420]"
               >
                 <div className="border-b border-[#EFECE3] px-3.5 py-2.5 dark:border-[#1E352F]">
                   <p className="truncate text-xs font-semibold text-[#1E2421] dark:text-[#F4F2EC]">

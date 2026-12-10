@@ -52,6 +52,23 @@
   animation: penny-float 4.8s ease-in-out infinite;
 }
 
+/* Header dropdowns (notifications, account): fade + slight drop instead of popping in. */
+@keyframes penny-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.penny-pop-in {
+  transform-origin: top right;
+  animation: penny-pop-in 140ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .penny-gentle-float {
     animation: none !important;
