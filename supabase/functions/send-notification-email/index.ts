@@ -106,13 +106,15 @@ Deno.serve(async (req) => {
       );
     }
 
-    const eventType = rawBody.eventType as NotificationEventType | undefined;
-    const validEvents: NotificationEventType[] = [
+    const eventType = rawBody.eventType as NotificationEventType | 'advisor_assigned' | 'appointment_updated' | undefined;
+    const validEvents: string[] = [
       'client_inquiry',
       'inquiry_answered',
       'appointment_confirmed',
       'appointment_changed',
       'missing_document_request',
+      'advisor_assigned',
+      'appointment_updated',
     ];
     if (!eventType || !validEvents.includes(eventType)) {
       return jsonResponse({ error: 'Invalid or unsupported notification eventType.' }, 400);
@@ -305,6 +307,115 @@ Deno.serve(async (req) => {
           </div>
         `;
       }
+    } else if (eventType === 'advisor_assigned') {
+      const clientId = rawBody.clientId;
+      if (!isValidUuid(clientId)) {
+        return jsonResponse({ error: 'A valid clientId is required for advisor assignment.' }, 400);
+      }
+
+      const { data: callerProfile, error: callerErr } = await serviceClient
+        .from('profiles')
+        .select('id, role')
+        .eq('id', user.id)
+        .single();
+
+      if (callerErr || !callerProfile || (callerProfile.role !== 'admin' && callerProfile.role !== 'superadmin')) {
+        return jsonResponse({ error: 'Only administrators or superadmins may assign advisors.' }, 403);
+      }
+
+      const { data: clientProfile, error: clientErr } = await serviceClient
+        .from('profiles')
+        .select('id, email, full_name, assigned_admin_id')
+        .eq('id', clientId.trim())
+        .eq('role', 'client')
+        .maybeSingle();
+
+      if (clientErr || !clientProfile?.email) {
+        return jsonResponse(
+          { configured: Boolean(resendApiKey), delivered: false, emailStatus: 'failed', message: 'Client not found.' },
+          422,
+        );
+      }
+
+      recipientEmail = clientProfile.email;
+      let adminName = 'Your Tax Advisor';
+      if (clientProfile.assigned_admin_id) {
+        const { data: adminProf } = await serviceClient
+          .from('profiles')
+          .select('full_name, email')
+          .eq('id', clientProfile.assigned_admin_id)
+          .maybeSingle();
+        if (adminProf) {
+          adminName = adminProf.full_name || adminProf.email;
+        }
+      }
+
+      emailSubject = 'Tax Advisor Assigned — PennyWise Pro';
+      const escapedClientName = escapeHtml(clientProfile.full_name || 'Client');
+      const escapedAdminName = escapeHtml(adminName);
+
+      safeHtml = `
+        <div style="font-family: Arial, sans-serif; color: #1e2421; max-width: 560px; margin: 0 auto; padding: 24px;">
+          <h2 style="color: #173d35; margin-bottom: 12px;">Tax Advisor Assigned</h2>
+          <p>Hello ${escapedClientName},</p>
+          <p>A tax advisor (<strong>${escapedAdminName}</strong>) has been assigned to your PennyWise Pro account to help guide your Canadian tax filings.</p>
+          <p style="font-size: 13px; color: #56615c; margin-top: 20px;">
+            Sign in to PennyWise Pro to view messages, book appointments, and upload documents.
+          </p>
+        </div>
+      `;
+    } else if (eventType === 'appointment_updated') {
+      const appointmentId = rawBody.appointmentId;
+      if (!isValidUuid(appointmentId)) {
+        return jsonResponse({ error: 'A valid appointmentId is required.' }, 400);
+      }
+
+      const { data: apt, error: aptErr } = await serviceClient
+        .from('appointments')
+        .select('id, client_id, admin_id, appointment_date, start_time, status, reason')
+        .eq('id', appointmentId.trim())
+        .maybeSingle();
+
+      if (aptErr || !apt) {
+        return jsonResponse({ error: 'Appointment not found.' }, 404);
+      }
+
+      const { data: clientProfile, error: clientErr } = await serviceClient
+        .from('profiles')
+        .select('id, email, full_name')
+        .eq('id', apt.client_id)
+        .maybeSingle();
+
+      if (clientErr || !clientProfile?.email) {
+        return jsonResponse(
+          { configured: Boolean(resendApiKey), delivered: false, emailStatus: 'failed', message: 'Client email not found.' },
+          422,
+        );
+      }
+
+      recipientEmail = clientProfile.email;
+      emailSubject = `Appointment Update — ${apt.appointment_date} at ${apt.start_time} (${apt.status})`;
+      const escapedClientName = escapeHtml(clientProfile.full_name || 'Client');
+      const escapedDate = escapeHtml(apt.appointment_date);
+      const escapedTime = escapeHtml(apt.start_time);
+      const escapedStatus = escapeHtml(apt.status);
+      const escapedReason = escapeHtml(apt.reason || 'Consultation');
+
+      safeHtml = `
+        <div style="font-family: Arial, sans-serif; color: #1e2421; max-width: 560px; margin: 0 auto; padding: 24px;">
+          <h2 style="color: #173d35; margin-bottom: 12px;">Appointment Update</h2>
+          <p>Hello ${escapedClientName},</p>
+          <p>Your appointment status has been updated to <strong>${escapedStatus}</strong>.</p>
+          <div style="background: #f7f5ef; border: 1px solid #e5e1d8; padding: 14px; border-radius: 8px; margin: 16px 0;">
+            <p style="margin: 0 0 6px 0;"><strong>Date:</strong> ${escapedDate}</p>
+            <p style="margin: 0 0 6px 0;"><strong>Time:</strong> ${escapedTime}</p>
+            <p style="margin: 0;"><strong>Reason:</strong> ${escapedReason}</p>
+          </div>
+          <p style="font-size: 13px; color: #56615c; margin-top: 20px;">
+            Sign in to PennyWise Pro to view your appointments and tax team messages.
+          </p>
+        </div>
+      `;
     } else {
       // =======================================================================
       // 2. Existing Admin Notification Events (Hardened: Admin + Assigned Client)

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import i18n from './i18n';
 import {
   Activity,
@@ -16,6 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import { AuthScreen } from './components/AuthScreen';
+import { PasswordRecoveryCard } from './components/PasswordRecoveryCard';
 import { AdminAppointmentsView } from './components/admin/AdminAppointmentsView';
 import { AdminAuditView } from './components/admin/AdminAuditView';
 import { AdminClientsView } from './components/admin/AdminClientsView';
@@ -52,7 +53,12 @@ import {
   DEMO_PROFILES,
   DEMO_TRANSACTIONS,
 } from './data/demoData';
-import { isSupabaseConfigured, supabase } from './lib/supabase';
+import {
+  initialRecoveryHashState,
+  isSupabaseConfigured,
+  parseRecoveryHash,
+  supabase,
+} from './lib/supabase';
 import {
   answerLiveClientInquiry,
   assignClientRpc,
@@ -116,7 +122,21 @@ export default function App() {
     localStorage.setItem('pennywise-pro-theme', darkMode ? 'dark' : 'light');
   }, [darkMode]);
 
-  const [authLoading, setAuthLoading] = useState<boolean>(isSupabaseConfigured);
+  const [recoveryMode, setRecoveryMode] = useState<boolean>(() => {
+    if (initialRecoveryHashState.hasError) return false;
+    if (initialRecoveryHashState.isRecovery) return true;
+    return typeof window !== 'undefined' && parseRecoveryHash(window.location.hash).isRecovery;
+  });
+  const [recoveryLinkExpired, setRecoveryLinkExpired] = useState<boolean>(() => {
+    if (initialRecoveryHashState.hasError) return true;
+    return typeof window !== 'undefined' && parseRecoveryHash(window.location.hash).hasError;
+  });
+  const recoveryModeRef = useRef<boolean>(recoveryMode);
+  const recoveryLinkExpiredRef = useRef<boolean>(recoveryLinkExpired);
+
+  const [authLoading, setAuthLoading] = useState<boolean>(
+    isSupabaseConfigured && !initialRecoveryHashState.isRecovery && !initialRecoveryHashState.hasError,
+  );
   const [mode, setMode] = useState<AppMode | null>(null);
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [activeNav, setActiveNav] = useState<string>('dashboard');
@@ -214,6 +234,10 @@ export default function App() {
   const hydrateLiveSession = useCallback(
     async (userId: string) => {
       if (!supabase) return;
+      if (recoveryModeRef.current || recoveryLinkExpiredRef.current) {
+        setAuthLoading(false);
+        return;
+      }
       setDataLoading(true);
       try {
         const { data: profileData, error: profileErr } = await supabase
@@ -231,6 +255,10 @@ export default function App() {
 
         const profile = profileData as UserProfile;
         const workspace = await loadLiveWorkspaceData(profile);
+
+        if (recoveryModeRef.current || recoveryLinkExpiredRef.current) {
+          return;
+        }
 
         setMode('live');
         setCurrentUser(profile);
@@ -270,32 +298,116 @@ export default function App() {
   );
 
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) {
-      setAuthLoading(false);
-      return;
-    }
-
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session?.user) {
-        hydrateLiveSession(data.session.user.id);
-      } else {
+    const syncRecoveryFromHash = () => {
+      if (typeof window === 'undefined') return;
+      const { isRecovery, hasError } = parseRecoveryHash(window.location.hash);
+      if (hasError) {
+        recoveryLinkExpiredRef.current = true;
+        recoveryModeRef.current = false;
+        setRecoveryLinkExpired(true);
+        setRecoveryMode(false);
+        setAuthLoading(false);
+      } else if (isRecovery) {
+        recoveryModeRef.current = true;
+        recoveryLinkExpiredRef.current = false;
+        setRecoveryMode(true);
+        setRecoveryLinkExpired(false);
         setAuthLoading(false);
       }
-    });
+    };
 
+    syncRecoveryFromHash();
+    window.addEventListener('hashchange', syncRecoveryFromHash);
+
+    if (!isSupabaseConfigured || !supabase) {
+      setAuthLoading(false);
+      return () => {
+        window.removeEventListener('hashchange', syncRecoveryFromHash);
+      };
+    }
+
+    // Register onAuthStateChange first at app startup before any role-based routing runs
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN' && session?.user) {
+      if (event === 'PASSWORD_RECOVERY') {
+        recoveryModeRef.current = true;
+        recoveryLinkExpiredRef.current = false;
+        setRecoveryMode(true);
+        setRecoveryLinkExpired(false);
+        setAuthLoading(false);
+        return;
+      }
+
+      if (recoveryModeRef.current || recoveryLinkExpiredRef.current) {
+        setAuthLoading(false);
+        return;
+      }
+
+      if (event === 'INITIAL_SESSION') {
+        if (session?.user) {
+          hydrateLiveSession(session.user.id);
+        } else {
+          setAuthLoading(false);
+        }
+      } else if (event === 'SIGNED_IN' && session?.user) {
         hydrateLiveSession(session.user.id);
       } else if (event === 'SIGNED_OUT') {
         setMode(null);
         setCurrentUser(null);
+        setAuthLoading(false);
       }
     });
 
     return () => {
+      window.removeEventListener('hashchange', syncRecoveryFromHash);
       listener.subscription.unsubscribe();
     };
   }, [hydrateLiveSession]);
+
+  const handlePasswordRecoveryComplete = useCallback(
+    async (updatedUserId?: string) => {
+      if (typeof window !== 'undefined' && (window.location.hash || window.location.href.includes('#'))) {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+      }
+
+      recoveryModeRef.current = false;
+      recoveryLinkExpiredRef.current = false;
+
+      let userId = updatedUserId;
+      if (!userId && supabase) {
+        const { data } = await supabase.auth.getSession();
+        userId = data.session?.user?.id;
+      }
+
+      if (userId) {
+        await hydrateLiveSession(userId);
+      }
+
+      setRecoveryMode(false);
+      setRecoveryLinkExpired(false);
+
+      const isFr = (i18n.resolvedLanguage || i18n.language || 'en').toLowerCase().startsWith('fr');
+      pushToast('success', isFr ? 'Mot de passe mis à jour' : 'Password updated');
+    },
+    [hydrateLiveSession, pushToast],
+  );
+
+  const handleBackToLoginFromExpiredLink = useCallback(async () => {
+    if (typeof window !== 'undefined' && (window.location.hash || window.location.href.includes('#'))) {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+
+    recoveryLinkExpiredRef.current = false;
+    recoveryModeRef.current = false;
+    setRecoveryLinkExpired(false);
+    setRecoveryMode(false);
+    setMode(null);
+    setCurrentUser(null);
+    setAuthLoading(false);
+
+    if (supabase) {
+      await supabase.auth.signOut().catch(() => {});
+    }
+  }, []);
 
   // Enter clearly separated Demo Mode
   const handleEnterDemo = (role: 'client' | 'admin') => {
@@ -1395,22 +1507,16 @@ export default function App() {
     type: PortalNotification['type'];
     title: string;
     message: string;
-    emailEventType: 'appointment_confirmed' | 'appointment_changed' | 'missing_document_request';
-    appointmentDate?: string;
-    appointmentTime?: string;
+    emailEventType: 'appointment_updated' | 'missing_document_request';
+    appointmentId?: string;
   }) => {
     if (!currentUser || !mode) return;
 
     const emailRes = await invokeNotificationEmail({
       mode,
       clientId: params.recipient.id,
-      recipientEmail: params.recipient.email,
-      recipientName: params.recipient.full_name || 'Client',
       eventType: params.emailEventType,
-      subject: params.title,
-      summaryLine: params.message,
-      appointmentDate: params.appointmentDate,
-      appointmentTime: params.appointmentTime,
+      appointmentId: params.appointmentId,
     });
 
     const newNotif: PortalNotification = {
@@ -1445,6 +1551,8 @@ export default function App() {
 
     if (emailRes.delivered) {
       pushToast('success', 'Notification & email sent via Resend', emailRes.message);
+    } else if (emailRes.emailStatus === 'skipped' || emailRes.emailStatus === 'not_configured') {
+      // Treat skipped / not_configured like unconfigured without showing an error toast
     } else {
       pushToast(
         'warning',
@@ -1574,9 +1682,8 @@ export default function App() {
         type: 'appointment_confirmed',
         title: `Appointment Confirmed — ${formatShortDate(apt.appointment_date)} at ${apt.start_time}`,
         message: 'Your tax administrator has confirmed your upcoming consultation.',
-        emailEventType: 'appointment_confirmed',
-        appointmentDate: apt.appointment_date,
-        appointmentTime: apt.start_time,
+        emailEventType: 'appointment_updated',
+        appointmentId: apt.id,
       });
     }
   };
@@ -1630,9 +1737,8 @@ export default function App() {
         type: 'appointment_changed',
         title: `Appointment Rescheduled — ${formatShortDate(newDate)} at ${newTime}`,
         message: note || 'Your tax administrator updated the date and time of your upcoming appointment.',
-        emailEventType: 'appointment_changed',
-        appointmentDate: newDate,
-        appointmentTime: newTime,
+        emailEventType: 'appointment_updated',
+        appointmentId: apt.id,
       });
     }
   };
@@ -1659,7 +1765,8 @@ export default function App() {
         type: 'appointment_changed',
         title: `Appointment Cancelled — ${formatShortDate(apt.appointment_date)}`,
         message: 'Your scheduled consultation was cancelled by your tax administrator. Please book a new time in PennyWise Pro.',
-        emailEventType: 'appointment_changed',
+        emailEventType: 'appointment_updated',
+        appointmentId: apt.id,
       });
     }
   };
@@ -1856,6 +1963,13 @@ export default function App() {
           const refreshed = await fetchLiveSuperadminDirectory();
           setProfiles(refreshed.profiles);
           setAssignmentHistory(refreshed.assignmentHistory);
+
+          // Fire-and-forget advisor assignment email notification without waiting or blocking
+          void invokeNotificationEmail({
+            mode: 'live',
+            clientId,
+            eventType: 'advisor_assigned',
+          }).catch(() => {});
         } else {
           const oldAdminId = clientProfile?.assigned_admin_id ?? null;
           setProfiles((prev) =>
@@ -1955,6 +2069,36 @@ export default function App() {
   const superadminNavItems: NavItem[] = [
     { id: 'superadmin-clients', label: 'Clients', icon: Users },
   ];
+
+  if (recoveryLinkExpired) {
+    return (
+      <>
+        <PasswordRecoveryCard
+          variant="expired"
+          onBackToLogin={handleBackToLoginFromExpiredLink}
+        />
+        <ToastContainer
+          toasts={toasts}
+          onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
+        />
+      </>
+    );
+  }
+
+  if (recoveryMode) {
+    return (
+      <>
+        <PasswordRecoveryCard
+          variant="reset"
+          onPasswordUpdated={handlePasswordRecoveryComplete}
+        />
+        <ToastContainer
+          toasts={toasts}
+          onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
+        />
+      </>
+    );
+  }
 
   if (authLoading) {
     return (

@@ -521,26 +521,23 @@ export async function invokeTaxAssistant(params: {
 export async function invokeNotificationEmail(params: {
   mode: 'live' | 'demo';
   clientId: string;
-  recipientEmail?: string;
-  recipientName?: string;
-  eventType: 'appointment_confirmed' | 'appointment_changed' | 'missing_document_request';
-  subject: string;
-  summaryLine: string;
-  appointmentDate?: string;
-  appointmentTime?: string;
+  eventType: 'advisor_assigned' | 'appointment_updated' | 'missing_document_request';
+  appointmentId?: string;
 }): Promise<EmailSendResult> {
   if (params.mode === 'live' && supabase) {
-    // Live Mode: NEVER send a browser-supplied recipientEmail; server resolves recipient by clientId
+    const body: Record<string, unknown> = {
+      eventType: params.eventType,
+    };
+    if (params.eventType === 'advisor_assigned') {
+      body.clientId = params.clientId;
+    } else if (params.eventType === 'appointment_updated') {
+      body.appointmentId = params.appointmentId;
+    }
+
     const { data, error } = await supabase.functions.invoke('send-notification-email', {
-      body: {
-        clientId: params.clientId,
-        eventType: params.eventType,
-        subject: params.subject,
-        summaryLine: params.summaryLine,
-        appointmentDate: params.appointmentDate,
-        appointmentTime: params.appointmentTime,
-      },
+      body,
     });
+
     if (error) {
       let parsedMessage = error.message;
       let statusFromBody: EmailDeliveryStatus = 'failed';
@@ -567,6 +564,7 @@ export async function invokeNotificationEmail(params: {
         message: parsedMessage || 'Email notification could not be sent.',
       };
     }
+
     const emailStatus: EmailDeliveryStatus =
       data?.emailStatus ?? (data?.delivered ? 'sent' : data?.configured ? 'failed' : 'not_configured');
     return {
@@ -577,26 +575,11 @@ export async function invokeNotificationEmail(params: {
     };
   }
 
-  const response = await fetch('/api/email/send', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      recipientEmail: params.recipientEmail,
-      recipientName: params.recipientName,
-      eventType: params.eventType,
-      subject: params.subject,
-      summaryLine: params.summaryLine,
-      appointmentDate: params.appointmentDate,
-      appointmentTime: params.appointmentTime,
-    }),
-  });
-
-  const data = await response.json();
   return {
-    configured: Boolean(data?.configured),
-    delivered: Boolean(data?.delivered),
-    emailStatus: data?.delivered ? 'sent' : data?.configured ? 'failed' : 'not_configured',
-    message: data?.message || 'Email check completed.',
+    configured: false,
+    delivered: false,
+    emailStatus: 'not_configured',
+    message: 'Demo Mode: saved locally without sending an external email.',
   };
 }
 

@@ -138,9 +138,6 @@ async function startServer() {
     const geminiConfigured = Boolean(
       process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'MY_GEMINI_API_KEY',
     );
-    const resendConfigured = Boolean(
-      process.env.RESEND_API_KEY && !process.env.RESEND_API_KEY.startsWith('re_YOUR_'),
-    );
     const supabaseConfigured = Boolean(
       process.env.VITE_SUPABASE_URL &&
         process.env.VITE_SUPABASE_ANON_KEY &&
@@ -149,7 +146,6 @@ async function startServer() {
 
     res.json({
       geminiConfigured,
-      resendConfigured,
       supabaseConfigured,
       geminiModel: GEMINI_FREE_MODEL,
     });
