@@ -95,11 +95,11 @@ export const shellEn = {
     },
     penny: {
       alt: {
-        happy: 'Penny, your AI financial companion, smiling and waving warmly',
-        thinking: 'Penny wearing small gold reading glasses while analyzing financial details',
-        concerned: 'Penny looking attentively at a paper receipt to highlight an item needing review',
-        celebrating: 'Penny celebrating a completed financial milestone',
-        helpful: 'Penny holding a tidy tax document folder ready to assist',
+        happy: 'Penny, the PennyWise Pro clown mascot, smiling warmly',
+        thinking: 'Penny, the PennyWise Pro clown mascot, analyzing your financial details',
+        concerned: 'Penny, the PennyWise Pro clown mascot, flagging an item that needs review',
+        celebrating: 'Penny, the PennyWise Pro clown mascot, celebrating a completed milestone',
+        helpful: 'Penny, the PennyWise Pro clown mascot, ready to help',
       },
       label: {
         happy: 'Happy',
@@ -221,11 +221,11 @@ export const shellFr = {
     },
     penny: {
       alt: {
-        happy: 'Penny, votre compagne financière IA, souriante et vous saluant chaleureusement',
-        thinking: 'Penny portant de petites lunettes de lecture dorées tout en analysant les détails financiers',
-        concerned: 'Penny examinant attentivement un reçu papier pour signaler un élément à vérifier',
-        celebrating: 'Penny célébrant une étape financière franchie',
-        helpful: 'Penny tenant un dossier de documents fiscaux bien ordonné, prête à vous aider',
+        happy: 'Penny, la mascotte clown de PennyWise Pro, avec un grand sourire',
+        thinking: 'Penny, la mascotte clown de PennyWise Pro, en train d’analyser vos finances',
+        concerned: 'Penny, la mascotte clown de PennyWise Pro, signalant un élément à vérifier',
+        celebrating: 'Penny, la mascotte clown de PennyWise Pro, célébrant une étape franchie',
+        helpful: 'Penny, la mascotte clown de PennyWise Pro, prête à vous aider',
       },
       label: {
         happy: 'Heureuse',

@@ -1,33 +1,34 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
+import clownMascot from '../../assets/images/clown_mascot.png';
 
 export type PennyMood = 'happy' | 'thinking' | 'concerned' | 'celebrating' | 'helpful';
 
 const PENNY_IMAGE_MAP: Record<PennyMood, { src: string; alt: string; label: string }> = {
   happy: {
-    src: '/src/assets/images/penny_happy_1795136700154.jpg',
-    alt: 'Penny, your AI financial companion, smiling and waving warmly',
+    src: clownMascot,
+    alt: 'Penny, the PennyWise Pro clown mascot, smiling warmly',
     label: 'Happy',
   },
   thinking: {
-    src: '/src/assets/images/penny_thinking_1795136700352.jpg',
-    alt: 'Penny wearing small gold reading glasses while analyzing financial details',
+    src: clownMascot,
+    alt: 'Penny, the PennyWise Pro clown mascot, analyzing your financial details',
     label: 'Analyzing',
   },
   concerned: {
-    src: '/src/assets/images/penny_concerned_1795136699386.jpg',
-    alt: 'Penny looking attentively at a paper receipt to highlight an item needing review',
+    src: clownMascot,
+    alt: 'Penny, the PennyWise Pro clown mascot, flagging an item that needs review',
     label: 'Needs Attention',
   },
   celebrating: {
-    src: '/src/assets/images/penny_celebrating_1795136701324.jpg',
-    alt: 'Penny celebrating a completed financial milestone',
+    src: clownMascot,
+    alt: 'Penny, the PennyWise Pro clown mascot, celebrating a completed milestone',
     label: 'Completed',
   },
   helpful: {
-    src: '/src/assets/images/penny_helpful_1795136698648.jpg',
-    alt: 'Penny holding a tidy tax document folder ready to assist',
+    src: clownMascot,
+    alt: 'Penny, the PennyWise Pro clown mascot, ready to help',
     label: 'Ready to Help',
   },
 };
@@ -160,7 +161,7 @@ export function PennyMascot({
             alt={altText}
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain"
           />
         )}
       </div>
