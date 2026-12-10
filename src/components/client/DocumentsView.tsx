@@ -265,6 +265,24 @@ function DocumentCard({
   onRequestDelete,
 }: DocumentCardProps) {
   const { t, i18n } = useTranslation();
+
+  // Close the ⋮ menu on any click outside it (header and sidebar included) or on Escape.
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) onCloseMenu();
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseMenu();
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isMenuOpen, onCloseMenu]);
   const confirmed = isConfirmedStatus(doc.status);
   const hasVerifiedLinkedTx = linkedTransactions.some((t) => t.status === 'verified');
   const hasRecordedLinkedTx = linkedTransactions.some((t) => t.status === 'recorded');
@@ -723,7 +741,7 @@ function DocumentCard({
             </button>
 
             {/* Three-dot Menu */}
-            <div className="relative">
+            <div ref={menuRef} className="relative">
               <button
                 type="button"
                 onClick={onToggleMenu}
@@ -737,11 +755,6 @@ function DocumentCard({
 
               {isMenuOpen && (
                 <>
-                  <div
-                    className="fixed inset-0 z-20"
-                    aria-hidden="true"
-                    onClick={onCloseMenu}
-                  />
                   <div
                     role="menu"
                     className="absolute right-0 z-30 mt-1.5 w-60 rounded-2xl border border-[#E5E1D8] bg-white p-1.5 shadow-lg dark:border-[#26413A] dark:bg-[#132420]"
