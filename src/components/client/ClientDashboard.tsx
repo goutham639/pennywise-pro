@@ -22,8 +22,6 @@ import {
   Mail,
   Paperclip,
   Receipt,
-  TrendingDown,
-  TrendingUp,
   Wallet,
   X,
 } from 'lucide-react';
@@ -58,7 +56,6 @@ import {
 } from '../../utils/finance';
 import { getUnreadTaxTeamReplies, markInquiryRepliesRead } from '../../utils/inquiryReadState';
 import { calculateTaxDocumentChecklist } from '../../utils/taxDocuments';
-import { KpiSparkline } from '../shared/KpiSparkline';
 import { TaxYearSelector } from '../shared/TaxYearSelector';
 import { EmptyState, StatusLabel } from '../shared/UiPrimitives';
 
@@ -213,7 +210,7 @@ export function ClientDashboard({
     return Number(((summary.incomeMinusExpenses / summary.totalIncome) * 100).toFixed(1));
   }, [summary.incomeMinusExpenses, summary.totalIncome]);
 
-  // Real-data trend series strictly derived from existing filtered transactions for KPI sparklines & cash flow curve
+  // Real-data trend series strictly derived from existing filtered transactions for the cash flow curve
   const trendSeries = useMemo(() => {
     const clean = getCleanTransactionsWithoutDuplicates(filteredTransactions);
     const monthly = calculateMonthlySeries(clean);
@@ -221,21 +218,6 @@ export function ClientDashboard({
     const daily = calculateRangeSeries(clean, '1M');
     return daily.length >= 2 ? daily : monthly;
   }, [filteredTransactions]);
-
-  const incomeSparklineData = useMemo(
-    () => trendSeries.map((pt) => ({ label: pt.label, value: pt.income })),
-    [trendSeries],
-  );
-
-  const expenseSparklineData = useMemo(
-    () => trendSeries.map((pt) => ({ label: pt.label, value: pt.expenses })),
-    [trendSeries],
-  );
-
-  const netCashFlowSparklineData = useMemo(
-    () => trendSeries.map((pt) => ({ label: pt.label, value: pt.difference })),
-    [trendSeries],
-  );
 
   const navigateToFilteredTransactions = (
     type?: 'all' | TransactionType,
