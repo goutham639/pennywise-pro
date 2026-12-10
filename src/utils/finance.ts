@@ -612,7 +612,9 @@ export function calculateDashboardSummary(
     customEnd: selection.period === 'custom' ? selection.customEnd : undefined,
     periodLabel: formatDashboardPeriodLabel(selection),
     filteredTransactions,
-    transactionCount: filteredTransactions.length,
+    // Count each purchase once (receipt + bank statement duplicates collapse), matching the
+    // KPI totals above and the tax-assistant edge function's deduped count.
+    transactionCount: getCleanTransactionsWithoutDuplicates(filteredTransactions).length,
     summary,
     topCategories,
   };
