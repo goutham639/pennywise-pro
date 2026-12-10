@@ -1056,6 +1056,7 @@ export async function fetchLearnTips(params: {
   incomeTypes: string[];
   missingChecklistDocs: string[];
   upcomingDeadlines: Array<{ label: string; date: string; detail?: string }>;
+  language?: string;
 }): Promise<LearnTipItem[]> {
   const response = await fetch('/api/ai/learn-tips', {
     method: 'POST',

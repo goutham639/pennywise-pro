@@ -305,6 +305,7 @@ export function Learn({
     setLoadingTips(true);
 
     fetchLearnTips({
+      language: i18n.language,
       province: profile.province,
       taxYear: selectedTaxYear,
       incomeTypes,
@@ -407,7 +408,12 @@ export function Learn({
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {tips.map((tip) => (
+            {tips.map((tip) => {
+              // Tip text comes from the AI in the UI language; localize the CRA link client-side.
+              const tipRef = CRA_REFERENCES.find((r) => r.id === tip.referenceId);
+              const tipRefTitle = tipRef ? (isFr && tipRef.titleFr ? tipRef.titleFr : tipRef.title) : tip.referenceTitle;
+              const tipRefUrl = tipRef ? getCraReferenceUrl(tipRef, i18n.language) : tip.referenceUrl;
+              return (
               <article
                 key={tip.id}
                 className="flex flex-col justify-between rounded-2xl border border-[#E5E1D8] bg-white p-5 shadow-[0_2px_10px_rgba(23,61,53,0.03)] dark:border-[#223A34] dark:bg-[#132420]"
@@ -426,17 +432,18 @@ export function Learn({
 
                 <div className="mt-4 border-t border-[#F2EFE8] pt-3 dark:border-[#1B312B]">
                   <a
-                    href={tip.referenceUrl}
+                    href={tipRefUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-[#173D35] transition-colors hover:underline dark:text-[#D9B66F]"
                   >
-                    <span className="truncate">{tip.referenceTitle}</span>
+                    <span className="truncate">{tipRefTitle}</span>
                     <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                   </a>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>

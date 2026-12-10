@@ -864,7 +864,10 @@ ${CURATED_CRA_REFERENCES.map((ref) => `- ${ref.title}: ${ref.summary} [${isFrenc
         incomeTypes?: unknown;
         missingChecklistDocs?: unknown;
         upcomingDeadlines?: unknown;
+        language?: unknown;
       };
+
+      const isFrench = typeof raw.language === 'string' && raw.language.toLowerCase().startsWith('fr');
 
       const province =
         typeof raw.province === 'string' && /^[A-Z]{2}$/.test(raw.province.trim().toUpperCase())
@@ -908,8 +911,11 @@ Strict Rules:
    - title: a clear, single-line title (maximum 65 characters, no emojis).
    - body: 1 to 2 concise sentences maximum (under 220 characters total), informative and neutral in tone.
    - referenceId: MUST be one of the exact approved CRA reference IDs listed below.
-4. Format any dates as "Mon D, YYYY" (for example, "Mar 1, 2027" or "Apr 30, 2027").
+4. Format any dates as ${isFrench ? '"D mois YYYY" (for example, "1 mars 2027" or "30 avril 2027")' : '"Mon D, YYYY" (for example, "Mar 1, 2027" or "Apr 30, 2027")'}.
 5. Spread the 3 tips across the client's most relevant signals (e.g., an income type they have, a missing checklist document, and an upcoming CRA deadline when available).
+6. ${isFrench
+  ? 'Write every title and body in Canadian French (français canadien). Keep CRA form names and codes recognisable (T4, T2125, REER/RRSP, CELI/TFSA).'
+  : 'Write every title and body in English.'}
 
 Approved CRA References (use exact id for referenceId):
 ${CURATED_CRA_REFERENCES.map((r) => `- ${r.id}: ${r.title} — ${r.summary}`).join('\n')}`;

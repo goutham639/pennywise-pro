@@ -2071,27 +2071,27 @@ export default function App() {
 
   // ==================== NAVIGATION CONFIG ====================
   const clientNavItems: NavItem[] = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'transactions', label: 'Transactions', icon: Receipt },
-    { id: 'tax-center', label: 'Canadian Tax Center', icon: Landmark },
-    { id: 'documents', label: 'Documents & AI', icon: FileText },
-    { id: 'reports', label: 'Financial Reports', icon: BarChart3 },
-    { id: 'assistant', label: 'Penny Assistant', icon: MessageSquare },
-    { id: 'learn', label: 'Learn', icon: BookOpen },
-    { id: 'tax-team', label: 'My Tax Team', icon: Users },
+    { id: 'dashboard', label: t('sidebar.dashboard'), icon: LayoutDashboard },
+    { id: 'transactions', label: t('sidebar.transactions'), icon: Receipt },
+    { id: 'tax-center', label: t('sidebar.canadianTaxCenter'), icon: Landmark },
+    { id: 'documents', label: t('sidebar.documentsAi'), icon: FileText },
+    { id: 'reports', label: t('sidebar.financialReports'), icon: BarChart3 },
+    { id: 'assistant', label: t('sidebar.pennyAssistant'), icon: MessageSquare },
+    { id: 'learn', label: t('sidebar.learn'), icon: BookOpen },
+    { id: 'tax-team', label: t('sidebar.myTaxTeam'), icon: Users },
   ];
 
   const adminNavItems: NavItem[] = [
-    { id: 'admin-dashboard', label: 'Overview', icon: LayoutDashboard },
-    { id: 'admin-clients', label: 'Assigned Clients', icon: Users },
-    { id: 'admin-reviews', label: 'Document Reviews', icon: FileCheck2 },
-    { id: 'admin-appointments', label: 'Appointments', icon: Calendar },
-    { id: 'admin-inquiries', label: 'Client Inquiries', icon: Mail, badge: openInquiryCount },
-    { id: 'admin-audit', label: 'Audit Records', icon: Activity },
+    { id: 'admin-dashboard', label: t('sidebar.overview'), icon: LayoutDashboard },
+    { id: 'admin-clients', label: t('sidebar.assignedClients'), icon: Users },
+    { id: 'admin-reviews', label: t('sidebar.documentReviews'), icon: FileCheck2 },
+    { id: 'admin-appointments', label: t('sidebar.appointments'), icon: Calendar },
+    { id: 'admin-inquiries', label: t('sidebar.clientInquiries'), icon: Mail, badge: openInquiryCount },
+    { id: 'admin-audit', label: t('sidebar.auditRecords'), icon: Activity },
   ];
 
   const superadminNavItems: NavItem[] = [
-    { id: 'superadmin-clients', label: 'Clients', icon: Users },
+    { id: 'superadmin-clients', label: t('sidebar.clients'), icon: Users },
   ];
 
   if (recoveryLinkExpired) {
