@@ -138,7 +138,7 @@ export function ClientDashboard({
   onNavigate,
   onSaveTransaction,
 }: ClientDashboardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const taxYear = String(selectedTaxYear);
 
   // Interactive category filter for Spending by Category + Recent Transactions
@@ -176,12 +176,20 @@ export function ClientDashboard({
         customStart,
         customEnd,
       }),
-    [transactions, selectedTaxYear, periodFilter, customStart, customEnd],
+    // i18n.language: the period label and short dates are formatted in the UI language.
+    [transactions, selectedTaxYear, periodFilter, customStart, customEnd, i18n.language],
   );
 
   const filteredTransactions = dashboardSnapshot.filteredTransactions;
   const summary = dashboardSnapshot.summary;
   const activePeriodLabel = dashboardSnapshot.periodLabel;
+  // KPI captions already show the tax year, so they only need the translated period name.
+  const kpiPeriodLabel =
+    periodFilter === 'full'
+      ? t('dashboard.periods.fullPeriodDisplay')
+      : periodFilter === 'custom'
+        ? t('dashboard.periods.custom')
+        : t(`dashboard.periods.${periodFilter}`);
 
   const categoryData = useMemo(
     () => calculateCategoryBreakdown(filteredTransactions, 'expense'),
@@ -436,8 +444,8 @@ export function ClientDashboard({
             </p>
             <p className="text-[11px] font-medium text-[#4D635A] dark:text-[#94B2A5]">
               {incomeEntryCount === 1
-                ? t('dashboard.kpi.incomeCaptionOne', { count: incomeEntryCount, taxYear: dashboardSnapshot.taxYear, periodLabel: activePeriodLabel })
-                : t('dashboard.kpi.incomeCaption', { count: incomeEntryCount, taxYear: dashboardSnapshot.taxYear, periodLabel: activePeriodLabel })}
+                ? t('dashboard.kpi.incomeCaptionOne', { count: incomeEntryCount, taxYear: dashboardSnapshot.taxYear, periodLabel: kpiPeriodLabel })
+                : t('dashboard.kpi.incomeCaption', { count: incomeEntryCount, taxYear: dashboardSnapshot.taxYear, periodLabel: kpiPeriodLabel })}
             </p>
           </div>
         </button>
@@ -464,8 +472,8 @@ export function ClientDashboard({
             </p>
             <p className="text-[11px] font-medium text-[#7D4D42] dark:text-[#CBB5AE]">
               {expenseEntryCount === 1
-                ? t('dashboard.kpi.expensesCaptionOne', { count: expenseEntryCount, taxYear: dashboardSnapshot.taxYear, periodLabel: activePeriodLabel })
-                : t('dashboard.kpi.expensesCaption', { count: expenseEntryCount, taxYear: dashboardSnapshot.taxYear, periodLabel: activePeriodLabel })}
+                ? t('dashboard.kpi.expensesCaptionOne', { count: expenseEntryCount, taxYear: dashboardSnapshot.taxYear, periodLabel: kpiPeriodLabel })
+                : t('dashboard.kpi.expensesCaption', { count: expenseEntryCount, taxYear: dashboardSnapshot.taxYear, periodLabel: kpiPeriodLabel })}
             </p>
           </div>
         </button>

@@ -269,7 +269,9 @@ export function Learn({
 
   const upcomingDeadlines = useMemo(
     () => getUpcomingCraDeadlines(selectedTaxYear),
-    [selectedTaxYear],
+    // i18n.language: formattedDate follows the UI language.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedTaxYear, i18n.language],
   );
 
   const fallbackTips = useMemo(

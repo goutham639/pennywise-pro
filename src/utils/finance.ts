@@ -99,6 +99,18 @@ const SHORT_MONTH_NAMES = [
   'Dec',
 ] as const;
 
+const FRENCH_MONTH_NAMES = [
+  'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juill.', 'août', 'sept.', 'oct.', 'nov.', 'déc.',
+];
+
+// "Mar 1, 2027" in English, "1 mars 2027" in French (follows the UI language).
+function formatShortDateParts(year: number, monthIndex: number, day: number): string {
+  const isFrench = (i18n.language || 'en').toLowerCase().startsWith('fr');
+  return isFrench
+    ? `${day} ${FRENCH_MONTH_NAMES[monthIndex]} ${year}`
+    : `${SHORT_MONTH_NAMES[monthIndex]} ${day}, ${year}`;
+}
+
 export function formatShortDate(isoDate: string): string {
   if (!isoDate) return '—';
   const parts = isoDate.split('T')[0].split('-');
@@ -115,12 +127,12 @@ export function formatShortDate(isoDate: string): string {
       day >= 1 &&
       day <= 31
     ) {
-      return `${SHORT_MONTH_NAMES[month - 1]} ${day}, ${year}`;
+      return formatShortDateParts(year, month - 1, day);
     }
   }
   const parsed = new Date(isoDate);
   if (Number.isNaN(parsed.getTime())) return isoDate;
-  return `${SHORT_MONTH_NAMES[parsed.getMonth()]} ${parsed.getDate()}, ${parsed.getFullYear()}`;
+  return formatShortDateParts(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
 }
 
 export function getTodayIsoDate(now: Date = new Date()): string {
@@ -537,20 +549,37 @@ export interface PennyContextTotals {
 
 export function formatDashboardPeriodLabel(selection: DashboardPeriodSelection): string {
   const taxYearStr = String(selection.taxYear);
+  const isFrench = (i18n.language || 'en').toLowerCase().startsWith('fr');
   if (selection.period === 'custom') {
-    const startLabel = selection.customStart ? formatShortDate(selection.customStart) : 'Start';
-    const endLabel = selection.customEnd ? formatShortDate(selection.customEnd) : 'Present';
-    return `Custom Range (${startLabel} – ${endLabel})`;
+    const startLabel = selection.customStart ? formatShortDate(selection.customStart) : isFrench ? 'Début' : 'Start';
+    const endLabel = selection.customEnd ? formatShortDate(selection.customEnd) : isFrench ? "Aujourd'hui" : 'Present';
+    return isFrench
+      ? `Période personnalisée (${startLabel} – ${endLabel})`
+      : `Custom Range (${startLabel} – ${endLabel})`;
   }
-  const periodMap: Record<string, string> = {
-    full: 'Full Period',
-    q1: 'Q1 (Jan–Mar)',
-    q2: 'Q2 (Apr–Jun)',
-    q3: 'Q3 (Jul–Sep)',
-    q4: 'Q4 (Oct–Dec)',
-  };
-  const yearLabel = taxYearStr === 'all' ? 'All Tax Years' : `${taxYearStr} Tax Year`;
-  return `${yearLabel} · ${periodMap[selection.period] ?? 'Full Period'}`;
+  const periodMap: Record<string, string> = isFrench
+    ? {
+        full: 'Période complète',
+        q1: 'T1 (janv.–mars)',
+        q2: 'T2 (avr.–juin)',
+        q3: 'T3 (juill.–sept.)',
+        q4: 'T4 (oct.–déc.)',
+      }
+    : {
+        full: 'Full Period',
+        q1: 'Q1 (Jan–Mar)',
+        q2: 'Q2 (Apr–Jun)',
+        q3: 'Q3 (Jul–Sep)',
+        q4: 'Q4 (Oct–Dec)',
+      };
+  const yearLabel = isFrench
+    ? taxYearStr === 'all'
+      ? "Toutes les années d'imposition"
+      : `Année d'imposition ${taxYearStr}`
+    : taxYearStr === 'all'
+      ? 'All Tax Years'
+      : `${taxYearStr} Tax Year`;
+  return `${yearLabel} · ${periodMap[selection.period] ?? periodMap.full}`;
 }
 
 /**
