@@ -1106,8 +1106,10 @@ export function ClientDashboard({
                   {t('dashboard.modal.netCashFlowBreakdown')}
                 </h2>
                 <p className="mt-0.5 text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                  {activePeriodLabel} · {filteredTransactions.length}{' '}
-                  {filteredTransactions.length === 1 ? 'record' : 'records'} in CAD
+                  {activePeriodLabel} ·{' '}
+                  {filteredTransactions.length === 1
+                    ? t('dashboard.modal.recordCountOne', { count: filteredTransactions.length })
+                    : t('dashboard.modal.recordCount', { count: filteredTransactions.length })}
                 </p>
               </div>
               <button
@@ -1125,7 +1127,7 @@ export function ClientDashboard({
                 <EmptyState
                   pennyMood="helpful"
                   title={t('dashboard.modal.noCashFlowRecords')}
-                  description={`There are no recorded income or expense entries for ${activePeriodLabel}. Add a transaction or broaden your tax year and date range.`}
+                  description={t('dashboard.modal.noCashFlowDesc', { period: activePeriodLabel })}
                   actionLabel={t('dashboard.transactions.addTransaction')}
                   onAction={() => {
                     setCashFlowModalOpen(false);

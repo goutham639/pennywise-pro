@@ -4,6 +4,7 @@ import { Bell, CheckCheck, ChevronDown, LogOut, Menu, Moon, Settings, Sun } from
 import type { AppMode, PortalNotification, UserProfile } from '../../types';
 import { formatDisplayName, formatFirstName, formatShortDate } from '../../utils/finance';
 import { useTopBar } from './TopBarContext';
+import { localizeNotificationMessage, localizeNotificationTitle } from '../../utils/notificationText';
 import { ConfirmDialog } from '../shared/UiPrimitives';
 
 export interface HeaderProps {
@@ -165,7 +166,7 @@ export function Header({
                         >
                           <div className="flex items-start justify-between gap-2">
                             <p className="text-xs font-semibold text-[#1E2421] dark:text-[#F4F2EC]">
-                              {notif.title}
+                              {localizeNotificationTitle(notif.title, t)}
                             </p>
                             {!notif.is_read && (
                               <button
@@ -178,7 +179,7 @@ export function Header({
                             )}
                           </div>
                           <p className="mt-1 text-xs leading-relaxed text-[#56615C] dark:text-[#B3C1BA]">
-                            {notif.message}
+                            {localizeNotificationMessage(notif.message, t)}
                           </p>
                           <div className="mt-2 flex items-center justify-between text-[11px] text-[#6B7671] dark:text-[#9AA9A2]">
                             <span className="tabular-nums tabular-nums">

@@ -108,7 +108,10 @@ export function ReportsView({
 
   const activePeriodSummary = useMemo(() => {
     if (periodFilter === 'custom') {
-      return `${customStart || 'Start'} to ${customEnd || 'Present'}`;
+      return t('reportsPdf.customRange', {
+        start: customStart ? formatShortDate(customStart) : t('reportsPdf.start'),
+        end: customEnd ? formatShortDate(customEnd) : t('reportsPdf.present'),
+      });
     }
     const yr = taxYearFilter === 'all' ? t('reportsView.allYears') : t('reportsView.taxYear', { year: taxYearFilter });
     const periodMap: Record<string, string> = {

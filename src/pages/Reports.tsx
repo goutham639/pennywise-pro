@@ -30,7 +30,7 @@ export interface ReportsPageProps {
 }
 
 export function Reports({ profile, transactions, initialFilters }: ReportsPageProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [exportState, setExportState] = useState<{
     transactions: Transaction[];
     fileTag: string;
@@ -56,117 +56,136 @@ export function Reports({ profile, transactions, initialFilters }: ReportsPagePr
     const yearSlug = pdfPayload.taxYearFilter || '2026';
     const filename = `pennywise-report-${clientSlug}-${yearSlug}.pdf`;
 
+    // jsPDF's built-in Helvetica only covers WinAnsi characters, so French money uses
+    // plain spaces instead of the narrow no-break space Intl puts in fr-CA amounts.
+    const isFrench = (i18n.language || 'en').toLowerCase().startsWith('fr');
+    const frMoney = new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const money = (amount: number) => {
+      const safe = Number.isFinite(amount) ? amount : 0;
+      return isFrench ? frMoney.format(safe).replace(/[\u202f\u00a0]/g, ' ') : formatCAD(safe);
+    };
+    const pct = (value: number) => (isFrench ? `${String(value).replace('.', ',')} %` : `${value}%`);
+    const categoryName = (category: string) => t(`categories.${category}`, category);
+    const headStyles = { fillColor: [23, 61, 53] as [number, number, number] };
+    const categoryHead = [[t('reportsPdf.category'), t('reportsPdf.count'), t('reportsPdf.share'), t('reportsPdf.totalCad')]];
+    const categoryRows = (items: CategoryBreakdownItem[]) =>
+      items.map((c) => [categoryName(c.category), c.count, pct(c.percentage), money(c.total)]);
+    const sectionHeading = (text: string, y: number) => {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(23, 61, 53);
+      doc.text(text, 14, y);
+    };
+    const lastTableY = (fallback: number) =>
+      (doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? fallback;
+
     // Header
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(16);
     doc.setTextColor(23, 61, 53); // #173D35
-    doc.text('PennyWise Pro — Financial Report', 14, 20);
+    doc.text(t('reportsPdf.title'), 14, 20);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(10);
     doc.setTextColor(86, 97, 92);
     const clientName = formatDisplayName(profile.full_name, profile.email);
-    doc.text(`Client: ${clientName} (${profile.province})`, 14, 28);
-    doc.text(`Period: ${pdfPayload.activePeriodSummary} · Generated: ${formatShortDate(getTodayIsoDate())}`, 14, 34);
+    doc.text(t('reportsPdf.client', { name: clientName, province: profile.province }), 14, 28);
+    doc.text(
+      t('reportsPdf.periodLine', { period: pdfPayload.activePeriodSummary, date: formatShortDate(getTodayIsoDate()) }),
+      14,
+      34,
+    );
 
     // Summary figures
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
-    doc.setTextColor(23, 61, 53);
-    doc.text('Summary Figures (Verified Only)', 14, 46);
+    sectionHeading(t('reportsPdf.summaryHeading'), 46);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(10);
     doc.setTextColor(30, 36, 33);
-    doc.text(`Verified Income: ${formatCAD(pdfPayload.summary.verifiedIncome)}`, 14, 53);
-    doc.text(`Verified Expenses: ${formatCAD(pdfPayload.summary.verifiedExpenses)}`, 75, 53);
-    doc.text(`Income Minus Expenses: ${formatCAD(pdfPayload.summary.verifiedIncomeMinusExpenses)}`, 135, 53);
+    doc.text(t('reportsPdf.labelValue', { label: t('reportsPdf.verifiedIncome'), value: money(pdfPayload.summary.verifiedIncome) }), 14, 53);
+    doc.text(t('reportsPdf.labelValue', { label: t('reportsPdf.verifiedExpenses'), value: money(pdfPayload.summary.verifiedExpenses) }), 75, 53);
+    doc.text(t('reportsPdf.labelValue', { label: t('reportsPdf.incomeMinusExpenses'), value: money(pdfPayload.summary.verifiedIncomeMinusExpenses) }), 135, 53);
 
     const startY = 62;
 
     if (pdfPayload.reportTab === 'monthly') {
       autoTable(doc, {
         startY,
-        head: [['Month', 'Verified Income', 'Verified Expenses', 'Income Minus Expenses']],
-        body: pdfPayload.monthlySeries.map((row) => [
-          row.label,
-          formatCAD(row.income),
-          formatCAD(row.expenses),
-          formatCAD(row.difference),
-        ]),
+        head: [[t('reportsPdf.month'), t('reportsPdf.verifiedIncome'), t('reportsPdf.verifiedExpenses'), t('reportsPdf.incomeMinusExpenses')]],
+        body: pdfPayload.monthlySeries.map((row) => [row.label, money(row.income), money(row.expenses), money(row.difference)]),
         theme: 'grid',
-        headStyles: { fillColor: [23, 61, 53] },
+        headStyles,
       });
     } else if (pdfPayload.reportTab === 'annual') {
       autoTable(doc, {
         startY,
-        head: [['Calendar Year', 'Verified Entries', 'Verified Income', 'Verified Expenses', 'Income Minus Expenses']],
+        head: [[
+          t('reportsPdf.calendarYear'),
+          t('reportsPdf.verifiedEntries'),
+          t('reportsPdf.verifiedIncome'),
+          t('reportsPdf.verifiedExpenses'),
+          t('reportsPdf.incomeMinusExpenses'),
+        ]],
         body: pdfPayload.annualGroups.map((row) => [
           row.year,
           row.count,
-          formatCAD(row.verifiedIncome),
-          formatCAD(row.verifiedExpenses),
-          formatCAD(row.verifiedIncomeMinusExpenses),
+          money(row.verifiedIncome),
+          money(row.verifiedExpenses),
+          money(row.verifiedIncomeMinusExpenses),
         ]),
         theme: 'grid',
-        headStyles: { fillColor: [23, 61, 53] },
+        headStyles,
       });
     } else if (pdfPayload.reportTab === 'categories') {
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(11);
-      doc.setTextColor(23, 61, 53);
-      doc.text('Verified Expense Categories', 14, startY);
+      sectionHeading(t('reportsPdf.expenseCategories'), startY);
       autoTable(doc, {
         startY: startY + 4,
-        head: [['Category', 'Count', 'Share', 'Total (CAD)']],
-        body: pdfPayload.expenseCategories.map((c) => [c.category, c.count, `${c.percentage}%`, formatCAD(c.total)]),
+        head: categoryHead,
+        body: categoryRows(pdfPayload.expenseCategories),
         theme: 'grid',
-        headStyles: { fillColor: [23, 61, 53] },
+        headStyles,
       });
 
-      let nextY = (doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? (startY + 30);
-      nextY += 10;
-
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(11);
-      doc.setTextColor(23, 61, 53);
-      doc.text('Verified Income Categories', 14, nextY);
+      const nextY = lastTableY(startY + 30) + 10;
+      sectionHeading(t('reportsPdf.incomeCategories'), nextY);
       autoTable(doc, {
         startY: nextY + 4,
-        head: [['Category', 'Count', 'Share', 'Total (CAD)']],
-        body: pdfPayload.incomeCategories.map((c) => [c.category, c.count, `${c.percentage}%`, formatCAD(c.total)]),
+        head: categoryHead,
+        body: categoryRows(pdfPayload.incomeCategories),
         theme: 'grid',
-        headStyles: { fillColor: [23, 61, 53] },
+        headStyles,
       });
 
       if (pdfPayload.deductionCategories.length > 0) {
-        let dedY = (doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? (nextY + 30);
-        dedY += 10;
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(11);
-        doc.setTextColor(23, 61, 53);
-        doc.text('Verified Deductions & Credits', 14, dedY);
+        const dedY = lastTableY(nextY + 30) + 10;
+        sectionHeading(t('reportsPdf.deductionCategories'), dedY);
         autoTable(doc, {
           startY: dedY + 4,
-          head: [['Category', 'Count', 'Share', 'Total (CAD)']],
-          body: pdfPayload.deductionCategories.map((c) => [c.category, c.count, `${c.percentage}%`, formatCAD(c.total)]),
+          head: categoryHead,
+          body: categoryRows(pdfPayload.deductionCategories),
           theme: 'grid',
-          headStyles: { fillColor: [23, 61, 53] },
+          headStyles,
         });
       }
     } else if (pdfPayload.reportTab === 'history') {
       autoTable(doc, {
         startY,
-        head: [['Date', 'Type', 'Merchant', 'Category', 'Amount (CAD)']],
+        head: [[
+          t('reportsPdf.date'),
+          t('reportsPdf.type'),
+          t('reportsPdf.merchant'),
+          t('reportsPdf.category'),
+          t('reportsPdf.amountCad'),
+        ]],
         body: pdfPayload.cleanVerifiedTransactions.map((tx) => [
           formatShortDate(tx.transaction_date),
-          tx.type,
+          t(`reportsPdf.types.${tx.type}`, tx.type),
           tx.merchant,
-          tx.category,
-          `${tx.type === 'income' ? '+' : '-'}${formatCAD(tx.amount)}`,
+          categoryName(tx.category),
+          `${tx.type === 'income' ? '+' : '-'}${money(tx.amount)}`,
         ]),
         theme: 'grid',
-        headStyles: { fillColor: [23, 61, 53] },
+        headStyles,
       });
     }
 

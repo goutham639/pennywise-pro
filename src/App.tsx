@@ -1700,7 +1700,7 @@ export default function App() {
       await recordNotificationAndEmail({
         recipient: client,
         type: 'appointment_confirmed',
-        title: `Appointment Confirmed — ${formatShortDate(apt.appointment_date)} at ${apt.start_time}`,
+        title: `Appointment Confirmed — ${formatShortDate(apt.appointment_date, 'en')} at ${apt.start_time}`,
         message: 'Your tax administrator has confirmed your upcoming consultation.',
         emailEventType: 'appointment_updated',
         appointmentId: apt.id,
@@ -1755,7 +1755,7 @@ export default function App() {
       await recordNotificationAndEmail({
         recipient: client,
         type: 'appointment_changed',
-        title: `Appointment Rescheduled — ${formatShortDate(newDate)} at ${newTime}`,
+        title: `Appointment Rescheduled — ${formatShortDate(newDate, 'en')} at ${newTime}`,
         message: note || 'Your tax administrator updated the date and time of your upcoming appointment.',
         emailEventType: 'appointment_updated',
         appointmentId: apt.id,
@@ -1783,7 +1783,7 @@ export default function App() {
       await recordNotificationAndEmail({
         recipient: client,
         type: 'appointment_changed',
-        title: `Appointment Cancelled — ${formatShortDate(apt.appointment_date)}`,
+        title: `Appointment Cancelled — ${formatShortDate(apt.appointment_date, 'en')}`,
         message: 'Your scheduled consultation was cancelled by your tax administrator. Please book a new time in PennyWise Pro.',
         emailEventType: 'appointment_updated',
         appointmentId: apt.id,

@@ -87,6 +87,18 @@ export const shellEn = {
       },
     },
   },
+  notificationText: {
+    appointmentConfirmed: 'Appointment Confirmed — {{date}} at {{time}}',
+    appointmentRescheduled: 'Appointment Rescheduled — {{date}} at {{time}}',
+    appointmentCancelled: 'Appointment Cancelled — {{date}}',
+    missingDocument: 'Missing Document Request: {{document}}',
+    advisorAssignedTitle: 'Your tax advisor has been assigned',
+    confirmedMessage: 'Your tax administrator has confirmed your upcoming consultation.',
+    rescheduledMessage: 'Your tax administrator updated the date and time of your upcoming appointment.',
+    cancelledMessage: 'Your scheduled consultation was cancelled by your tax administrator. Please book a new time in PennyWise Pro.',
+    advisorAssignedMessage: '{{name}} is now your tax advisor. You can message them or book an appointment from My Tax Team.',
+    missingDocumentMessage: 'Please upload "{{document}}" to your PennyWise Pro Document Vault when convenient.',
+  },
 };
 
 export const shellFr = {
@@ -177,5 +189,17 @@ export const shellFr = {
         helpful: 'Prête à vous aider',
       },
     },
+  },
+  notificationText: {
+    appointmentConfirmed: 'Rendez-vous confirmé — {{date}} à {{time}}',
+    appointmentRescheduled: 'Rendez-vous déplacé — {{date}} à {{time}}',
+    appointmentCancelled: 'Rendez-vous annulé — {{date}}',
+    missingDocument: 'Document manquant demandé : {{document}}',
+    advisorAssignedTitle: 'Votre conseiller fiscal a été assigné',
+    confirmedMessage: 'Votre administrateur fiscal a confirmé votre prochaine consultation.',
+    rescheduledMessage: 'Votre administrateur fiscal a modifié la date et l’heure de votre prochain rendez-vous.',
+    cancelledMessage: 'Votre consultation a été annulée par votre administrateur fiscal. Veuillez réserver un nouveau créneau dans PennyWise Pro.',
+    advisorAssignedMessage: '{{name}} est maintenant votre conseiller fiscal. Vous pouvez lui écrire ou prendre rendez-vous depuis Mon équipe fiscale.',
+    missingDocumentMessage: 'Veuillez téléverser « {{document}} » dans votre coffre de documents PennyWise Pro lorsque cela vous convient.',
   },
 };

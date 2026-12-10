@@ -104,14 +104,15 @@ const FRENCH_MONTH_NAMES = [
 ];
 
 // "Mar 1, 2027" in English, "1 mars 2027" in French (follows the UI language).
-function formatShortDateParts(year: number, monthIndex: number, day: number): string {
-  const isFrench = (i18n.language || 'en').toLowerCase().startsWith('fr');
+function formatShortDateParts(year: number, monthIndex: number, day: number, language?: string): string {
+  const isFrench = (language || i18n.language || 'en').toLowerCase().startsWith('fr');
   return isFrench
     ? `${day} ${FRENCH_MONTH_NAMES[monthIndex]} ${year}`
     : `${SHORT_MONTH_NAMES[monthIndex]} ${day}, ${year}`;
 }
 
-export function formatShortDate(isoDate: string): string {
+// Pass language 'en' for text that is stored (e.g. notifications) rather than displayed.
+export function formatShortDate(isoDate: string, language?: string): string {
   if (!isoDate) return '—';
   const parts = isoDate.split('T')[0].split('-');
   if (parts.length === 3) {
@@ -127,12 +128,12 @@ export function formatShortDate(isoDate: string): string {
       day >= 1 &&
       day <= 31
     ) {
-      return formatShortDateParts(year, month - 1, day);
+      return formatShortDateParts(year, month - 1, day, language);
     }
   }
   const parsed = new Date(isoDate);
   if (Number.isNaN(parsed.getTime())) return isoDate;
-  return formatShortDateParts(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+  return formatShortDateParts(parsed.getFullYear(), parsed.getMonth(), parsed.getDate(), language);
 }
 
 export function getTodayIsoDate(now: Date = new Date()): string {
