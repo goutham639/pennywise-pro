@@ -118,7 +118,9 @@ Deno.serve(async (req) => {
       period: requestedPeriod,
       customStart,
       customEnd,
+      language,
     } = await req.json();
+    const isFrench = typeof language === 'string' && language.toLowerCase().startsWith('fr');
     if (!message || typeof message !== 'string' || !message.trim()) {
       return new Response(JSON.stringify({ error: 'A question message is required.' }), {
         status: 400,
@@ -131,7 +133,7 @@ Deno.serve(async (req) => {
       userClient.from('profiles').select('province, preferred_tax_year, role').eq('id', user.id).single(),
       userClient
         .from('transactions')
-        .select('type, amount, category, status, transaction_date')
+        .select('id, type, amount, category, status, transaction_date')
         .eq('client_id', user.id),
       userClient
         .from('chat_messages')
@@ -176,6 +178,26 @@ Deno.serve(async (req) => {
       return true;
     });
 
+    // Mirror src/utils/finance.ts getCleanTransactionsWithoutDuplicates: the same purchase
+    // recorded twice (e.g. receipt + bank statement) — same type, amount within 1¢, dates
+    // within 3 days — is counted once, exactly like the Dashboard.
+    const dedupedTransactions: typeof filteredTransactions = [];
+    const skipped = new Set<number>();
+    for (let i = 0; i < filteredTransactions.length; i++) {
+      if (skipped.has(i)) continue;
+      const a = filteredTransactions[i];
+      for (let j = i + 1; j < filteredTransactions.length; j++) {
+        if (skipped.has(j)) continue;
+        const b = filteredTransactions[j];
+        if (a.type !== b.type || Math.abs(Number(a.amount) - Number(b.amount)) >= 0.01) continue;
+        const dayDiff =
+          Math.abs(new Date(String(a.transaction_date)).getTime() - new Date(String(b.transaction_date)).getTime()) /
+          86_400_000;
+        if (dayDiff <= 3) skipped.add(j);
+      }
+      dedupedTransactions.push(a);
+    }
+
     let incomeCents = 0;
     let expenseCents = 0;
     let deductionsCreditsCents = 0;
@@ -183,7 +205,7 @@ Deno.serve(async (req) => {
     let verifiedExpenseCents = 0;
     const expenseCatMap = new Map<string, number>();
 
-    for (const tx of filteredTransactions) {
+    for (const tx of dedupedTransactions) {
       const cents = Math.round(Number(tx.amount) * 100);
       if (!Number.isFinite(cents) || cents <= 0) continue;
       if (tx.type === 'income') {
@@ -205,7 +227,7 @@ Deno.serve(async (req) => {
       incomeMinusExpenses: (incomeCents - expenseCents) / 100,
       verifiedIncome: verifiedIncomeCents / 100,
       verifiedExpenses: verifiedExpenseCents / 100,
-      transactionCount: filteredTransactions.length,
+      transactionCount: dedupedTransactions.length,
     };
     const totalDeductionsCredits = deductionsCreditsCents / 100;
     const topCategories = Array.from(expenseCatMap.entries())
@@ -232,6 +254,9 @@ Rules:
 3. Do NOT add tax-year parenthetical tags like "(2025 / 2026)" after terms, forms, or source names.
 4. Do NOT add a closing disclaimer paragraph (the interface already displays a disclaimer under the input).
 5. Never claim to be a licensed CPA or tax lawyer, never guarantee deductions, never claim to modify financial records, approve deductions, or submit tax returns to the CRA, and never refer to income minus recorded expenses as confirmed taxable income or tax payable.
+6. ${isFrench
+  ? 'LANGUAGE: Reply ONLY in professional Canadian French (français canadien), using "vous" and official CRA French terminology: ARC, REER, CELI, CELIAPP, TPS/TVH, feuillet T4, déclaration de revenus, avis de cotisation, NAS. Format amounts the Canadian French way, e.g. "2 103,74 $". The context below is in English; translate it in your answer.'
+  : 'LANGUAGE: Reply in clear Canadian English. Format amounts like "$2,103.74".'}
 
 Authenticated User Context (Read-Only Summary, matching Dashboard KPIs):
 - Province: ${profile?.province ?? 'ON'}
