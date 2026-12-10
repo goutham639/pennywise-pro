@@ -16,9 +16,12 @@ import {
   ArrowUpRight,
   Calendar,
   CheckCircle2,
+  ChevronRight,
+  Coins,
   FileText,
   Mail,
   Paperclip,
+  Receipt,
   TrendingDown,
   TrendingUp,
   Wallet,
@@ -438,20 +441,22 @@ export function ClientDashboard({
           <div className="flex items-center justify-between gap-2">
             <p className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4A3E] dark:text-[#B9D9CB]">
               <span>{t('dashboard.kpi.totalIncome')}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-60 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+              <span className="sr-only">{t('dashboard.kpi.viewDetails')}</span>
+              <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 opacity-60 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
             </p>
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#173D35] text-[#ECF8F2] shadow-[0_4px_12px_-2px_rgba(23,61,53,0.38)] ring-4 ring-[#173D35]/10 transition-transform duration-200 group-hover:scale-105 dark:bg-[#236350] dark:text-[#D8FAEA] dark:ring-[#7CD4B2]/15">
-              <TrendingUp className="h-4 w-4" />
+              <Coins className="h-4 w-4" />
             </span>
           </div>
-          <div className="mt-3.5 flex items-end justify-between gap-3">
+          <div className="mt-3.5 space-y-1">
             <p className="min-w-0 truncate tabular-nums text-2xl font-bold tracking-tight text-[#11332B] dark:text-[#96E6C6]">
               {formatMoney(summary.totalIncome)}
             </p>
-            <KpiSparkline
-              data={incomeSparklineData}
-              className="h-12 w-26 shrink-0 [--spark-stroke:#146C51] dark:[--spark-stroke:#6EE0B6]"
-            />
+            <p className="text-[11px] font-medium text-[#4D635A] dark:text-[#94B2A5]">
+              {incomeEntryCount === 1
+                ? t('dashboard.kpi.incomeCaptionOne', { count: incomeEntryCount, taxYear: dashboardSnapshot.taxYear, periodLabel: activePeriodLabel })
+                : t('dashboard.kpi.incomeCaption', { count: incomeEntryCount, taxYear: dashboardSnapshot.taxYear, periodLabel: activePeriodLabel })}
+            </p>
           </div>
         </button>
 
@@ -464,20 +469,22 @@ export function ClientDashboard({
           <div className="flex items-center justify-between gap-2">
             <p className="inline-flex items-center gap-1 text-xs font-semibold text-[#6E3426] dark:text-[#E8BDB0]">
               <span>{t('dashboard.kpi.totalExpenses')}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-60 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+              <span className="sr-only">{t('dashboard.kpi.viewDetails')}</span>
+              <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 opacity-60 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
             </p>
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#B84E38] text-[#FFF4F0] shadow-[0_4px_12px_-2px_rgba(184,78,56,0.38)] ring-4 ring-[#B84E38]/12 transition-transform duration-200 group-hover:scale-105 dark:bg-[#9C4230] dark:text-[#FFE2D8] dark:ring-[#F4A28C]/15">
-              <TrendingDown className="h-4 w-4" />
+              <Receipt className="h-4 w-4" />
             </span>
           </div>
-          <div className="mt-3.5 flex items-end justify-between gap-3">
+          <div className="mt-3.5 space-y-1">
             <p className="min-w-0 truncate tabular-nums text-2xl font-bold tracking-tight text-[#4D2016] dark:text-[#F9D5CA]">
               {formatMoney(summary.totalExpenses)}
             </p>
-            <KpiSparkline
-              data={expenseSparklineData}
-              className="h-12 w-26 shrink-0 [--spark-stroke:#C24A32] dark:[--spark-stroke:#F69D85]"
-            />
+            <p className="text-[11px] font-medium text-[#7D4D42] dark:text-[#CBB5AE]">
+              {expenseEntryCount === 1
+                ? t('dashboard.kpi.expensesCaptionOne', { count: expenseEntryCount, taxYear: dashboardSnapshot.taxYear, periodLabel: activePeriodLabel })
+                : t('dashboard.kpi.expensesCaption', { count: expenseEntryCount, taxYear: dashboardSnapshot.taxYear, periodLabel: activePeriodLabel })}
+            </p>
           </div>
         </button>
 
@@ -490,13 +497,14 @@ export function ClientDashboard({
           <div className="flex items-center justify-between gap-2">
             <p className="inline-flex items-center gap-1 text-xs font-semibold text-[#634813] dark:text-[#E6CF99]">
               <span>{t('dashboard.kpi.netCashFlow')}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-60 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+              <span className="sr-only">{t('dashboard.kpi.viewDetails')}</span>
+              <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 opacity-60 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
             </p>
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#9A6E1C] text-[#FFF9EC] shadow-[0_4px_12px_-2px_rgba(154,110,28,0.38)] ring-4 ring-[#9A6E1C]/12 transition-transform duration-200 group-hover:scale-105 dark:bg-[#8A621B] dark:text-[#FFF0CE] dark:ring-[#D9B66F]/15">
               <Wallet className="h-4 w-4" />
             </span>
           </div>
-          <div className="mt-3.5 flex items-end justify-between gap-3">
+          <div className="mt-3.5 space-y-1">
             <p
               className={`min-w-0 truncate tabular-nums text-2xl font-bold tracking-tight ${
                 summary.incomeMinusExpenses < 0
@@ -506,14 +514,9 @@ export function ClientDashboard({
             >
               {formatMoney(summary.incomeMinusExpenses)}
             </p>
-            <KpiSparkline
-              data={netCashFlowSparklineData}
-              className={`h-12 w-26 shrink-0 ${
-                summary.incomeMinusExpenses < 0
-                  ? '[--spark-stroke:#B83830] dark:[--spark-stroke:#F69D85]'
-                  : '[--spark-stroke:#A87214] dark:[--spark-stroke:#E5C26E]'
-              }`}
-            />
+            <p className="text-[11px] font-medium text-[#735A24] dark:text-[#C5B079]">
+              {t('dashboard.kpi.netCashFlowCaption')}
+            </p>
           </div>
         </button>
       </section>
