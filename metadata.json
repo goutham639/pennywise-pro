@@ -1,0 +1,6 @@
+{
+  "name": "MapleLedger — Canadian Tax & Financial Management",
+  "description": "AI-powered Canadian tax and financial management platform with Client and Tax Administrator portals, Supabase PostgreSQL and Private Storage architecture, Gemini document extraction, CRA-referenced AI tax assistant, and Resend email workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
