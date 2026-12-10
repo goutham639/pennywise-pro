@@ -24,6 +24,8 @@ import { normalizeFullName } from '../utils/finance';
 import { PennyMascot } from './shared/PennyMascot';
 import { BrandMark } from './shared/UiPrimitives';
 
+import i18n from '../i18n';
+
 interface AuthScreenProps {
   darkMode: boolean;
   onToggleDarkMode: () => void;
@@ -38,6 +40,32 @@ interface PasswordRequirement {
   label: string;
   shortLabel: string;
   met: boolean;
+}
+
+export function mapAuthError(message: string): string {
+  const lower = message.toLowerCase();
+  if (lower.includes('already registered')) {
+    return i18n.t('account.auth.errors.alreadyRegistered');
+  }
+  if (lower.includes('rate limit') || lower.includes('too many')) {
+    return i18n.t('account.auth.errors.rateLimited');
+  }
+  if (lower.includes('password should be at least') || lower.includes('weak password')) {
+    return i18n.t('account.auth.errors.weakPassword');
+  }
+  if (lower.includes('should be different')) {
+    return i18n.t('account.auth.errors.samePassword');
+  }
+  if ((lower.includes('expired') || lower.includes('invalid')) && (lower.includes('token') || lower.includes('link'))) {
+    return i18n.t('account.auth.errors.linkExpired');
+  }
+  if (lower.includes('invalid login credentials')) {
+    return i18n.t('account.auth.errors.invalidCredentials');
+  }
+  if (lower.includes('email not confirmed')) {
+    return i18n.t('account.auth.errors.emailNotConfirmed');
+  }
+  return i18n.t('account.auth.errors.genericFailed');
 }
 
 function evaluatePasswordRequirements(value: string, t: TFunction): PasswordRequirement[] {
@@ -81,6 +109,13 @@ export function AuthScreen({
   onEnterDemo,
 }: AuthScreenProps) {
   const { t } = useTranslation();
+  const currentLang = i18n.language ? (i18n.language.startsWith('fr') ? 'fr' : 'en') : 'en';
+
+  const handleLanguageChange = (lng: 'en' | 'fr') => {
+    i18n.changeLanguage(lng);
+    localStorage.setItem('pennywise-pro-lng', lng);
+  };
+
   const [view, setView] = useState<AuthView>('login');
   const [accountType, setAccountType] = useState<RegistrationAccountType>('client');
   const [email, setEmail] = useState('');
@@ -177,13 +212,7 @@ export function AuthScreen({
           password,
         });
         if (error) {
-          if (error.message.toLowerCase().includes('invalid login credentials')) {
-            setErrorMsg(t('account.auth.errors.invalidCredentials'));
-          } else if (error.message.toLowerCase().includes('email not confirmed')) {
-            setErrorMsg(t('account.auth.errors.emailNotConfirmed'));
-          } else {
-            setErrorMsg(error.message);
-          }
+          setErrorMsg(mapAuthError(error.message));
         }
       } else if (view === 'register') {
         const { error } = await supabase.auth.signUp({
@@ -196,7 +225,7 @@ export function AuthScreen({
           },
         });
         if (error) {
-          setErrorMsg(error.message);
+          setErrorMsg(mapAuthError(error.message));
         } else {
           setSuccessMsg(t('account.auth.success.accountCreated'));
           setView('login');
@@ -209,13 +238,13 @@ export function AuthScreen({
           redirectTo: window.location.origin,
         });
         if (error) {
-          setErrorMsg(error.message);
+          setErrorMsg(mapAuthError(error.message));
         } else {
           setSuccessMsg(t('account.auth.success.resetSent'));
         }
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : t('account.auth.errors.genericFailed'));
+      setErrorMsg(err instanceof Error ? mapAuthError(err.message) : t('account.auth.errors.genericFailed'));
     } finally {
       setLoading(false);
     }
@@ -223,8 +252,38 @@ export function AuthScreen({
 
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-center bg-[#F7F5EF] px-4 py-12 text-[#1E2421] dark:bg-[#0D1916] dark:text-[#F4F2EC]">
-      {/* Theme Toggle */}
-      <div className="absolute top-6 right-6">
+      {/* Top Right Toggles: EN | FR + Theme */}
+      <div className="absolute top-6 right-6 flex items-center gap-3">
+        <div className="inline-flex items-center rounded-xl border border-[#E5E1D8] bg-white p-0.5 text-xs font-semibold shadow-xs dark:border-[#223A34] dark:bg-[#132420]">
+          <button
+            type="button"
+            onClick={() => handleLanguageChange('en')}
+            aria-label={t('shell.header.switchToEnglish')}
+            aria-pressed={currentLang === 'en'}
+            className={`rounded-lg px-2.5 py-1 transition-colors ${
+              currentLang === 'en'
+                ? 'font-bold text-[#173D35] dark:text-white'
+                : 'font-medium text-[#56615C] hover:text-[#173D35] dark:text-[#A5B9A5] dark:hover:text-[#F4F2EC]'
+            }`}
+          >
+            EN
+          </button>
+          <span className="px-0.5 text-[#C2BCB0] dark:text-[#2A463F]">|</span>
+          <button
+            type="button"
+            onClick={() => handleLanguageChange('fr')}
+            aria-label={t('shell.header.switchToFrench')}
+            aria-pressed={currentLang === 'fr'}
+            className={`rounded-lg px-2.5 py-1 transition-colors ${
+              currentLang === 'fr'
+                ? 'font-bold text-[#173D35] dark:text-white'
+                : 'font-medium text-[#56615C] hover:text-[#173D35] dark:text-[#A5B9A5] dark:hover:text-[#F4F2EC]'
+            }`}
+          >
+            FR
+          </button>
+        </div>
+
         <button
           type="button"
           onClick={onToggleDarkMode}

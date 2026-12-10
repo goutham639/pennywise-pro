@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { BrandMark } from './shared/UiPrimitives';
+import { mapAuthError } from './AuthScreen';
 
 interface PasswordRecoveryCardProps {
   variant: 'reset' | 'expired';
@@ -15,8 +16,13 @@ export function PasswordRecoveryCard({
   onPasswordUpdated,
   onBackToLogin,
 }: PasswordRecoveryCardProps) {
-  const { i18n } = useTranslation();
-  const isFr = (i18n.resolvedLanguage || i18n.language || 'en').toLowerCase().startsWith('fr');
+  const { t, i18n } = useTranslation();
+  const currentLang = i18n.language ? (i18n.language.startsWith('fr') ? 'fr' : 'en') : 'en';
+
+  const handleLanguageChange = (lng: 'en' | 'fr') => {
+    i18n.changeLanguage(lng);
+    localStorage.setItem('pennywise-pro-lng', lng);
+  };
 
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -26,36 +32,6 @@ export function PasswordRecoveryCard({
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-
-  const copy = isFr
-    ? {
-        title: 'Définir un nouveau mot de passe',
-        newPasswordLabel: 'Nouveau mot de passe',
-        confirmPasswordLabel: 'Confirmer le mot de passe',
-        saveButton: 'Enregistrer le mot de passe',
-        minLengthError: 'Le mot de passe doit contenir au moins 8 caractères.',
-        mismatchError: 'Les mots de passe ne correspondent pas.',
-        expiredMessage: 'Ce lien a expiré. Demandez-en un nouveau.',
-        backToLogin: 'Retour à la connexion',
-        showPassword: 'Afficher le mot de passe',
-        hidePassword: 'Masquer le mot de passe',
-        unavailableError: 'Le service de réinitialisation du mot de passe est indisponible.',
-        genericError: 'Impossible de mettre à jour le mot de passe. Veuillez réessayer.',
-      }
-    : {
-        title: 'Set a new password',
-        newPasswordLabel: 'New password',
-        confirmPasswordLabel: 'Confirm password',
-        saveButton: 'Save password',
-        minLengthError: 'Password must be at least 8 characters.',
-        mismatchError: 'Passwords do not match.',
-        expiredMessage: 'This reset link has expired. Request a new one.',
-        backToLogin: 'Back to login',
-        showPassword: 'Show password',
-        hidePassword: 'Hide password',
-        unavailableError: 'Password reset service is currently unavailable.',
-        genericError: 'Could not update your password. Please try again.',
-      };
 
   const handleNewPasswordChange = (value: string) => {
     setNewPassword(value);
@@ -83,14 +59,14 @@ export function PasswordRecoveryCard({
     let hasValidationError = false;
 
     if (newPassword.length < 8) {
-      setPasswordError(copy.minLengthError);
+      setPasswordError(t('account.recovery.minLengthError'));
       hasValidationError = true;
     } else {
       setPasswordError(null);
     }
 
     if (confirmPassword !== newPassword) {
-      setConfirmError(copy.mismatchError);
+      setConfirmError(t('account.recovery.mismatchError'));
       hasValidationError = true;
     } else {
       setConfirmError(null);
@@ -101,7 +77,7 @@ export function PasswordRecoveryCard({
     }
 
     if (!isSupabaseConfigured || !supabase) {
-      setSubmitError(copy.unavailableError);
+      setSubmitError(t('account.recovery.unavailableError'));
       return;
     }
 
@@ -109,7 +85,7 @@ export function PasswordRecoveryCard({
     try {
       const { data, error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) {
-        setSubmitError(error.message || copy.genericError);
+        setSubmitError(mapAuthError(error.message));
         return;
       }
 
@@ -117,14 +93,47 @@ export function PasswordRecoveryCard({
       setConfirmPassword('');
       await onPasswordUpdated?.(data.user?.id);
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : copy.genericError);
+      setSubmitError(err instanceof Error ? mapAuthError(err.message) : t('account.recovery.genericError'));
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#F7F5EF] px-4 py-12 text-[#1E2421] dark:bg-[#0D1916] dark:text-[#F4F2EC]">
+    <div className="relative min-h-screen flex flex-col items-center justify-center bg-[#F7F5EF] px-4 py-12 text-[#1E2421] dark:bg-[#0D1916] dark:text-[#F4F2EC]">
+      {/* Top Right EN | FR Toggle */}
+      <div className="absolute top-6 right-6">
+        <div className="inline-flex items-center rounded-xl border border-[#E5E1D8] bg-white p-0.5 text-xs font-semibold shadow-xs dark:border-[#223A34] dark:bg-[#132420]">
+          <button
+            type="button"
+            onClick={() => handleLanguageChange('en')}
+            aria-label={t('shell.header.switchToEnglish')}
+            aria-pressed={currentLang === 'en'}
+            className={`rounded-lg px-2.5 py-1 transition-colors ${
+              currentLang === 'en'
+                ? 'font-bold text-[#173D35] dark:text-white'
+                : 'font-medium text-[#56615C] hover:text-[#173D35] dark:text-[#A5B9A5] dark:hover:text-[#F4F2EC]'
+            }`}
+          >
+            EN
+          </button>
+          <span className="px-0.5 text-[#C2BCB0] dark:text-[#2A463F]">|</span>
+          <button
+            type="button"
+            onClick={() => handleLanguageChange('fr')}
+            aria-label={t('shell.header.switchToFrench')}
+            aria-pressed={currentLang === 'fr'}
+            className={`rounded-lg px-2.5 py-1 transition-colors ${
+              currentLang === 'fr'
+                ? 'font-bold text-[#173D35] dark:text-white'
+                : 'font-medium text-[#56615C] hover:text-[#173D35] dark:text-[#A5B9A5] dark:hover:text-[#F4F2EC]'
+            }`}
+          >
+            FR
+          </button>
+        </div>
+      </div>
+
       <div className="w-full max-w-[400px] mx-auto space-y-6">
         <div className="flex items-center justify-center gap-2.5">
           <BrandMark className="h-8 w-8" />
@@ -141,7 +150,7 @@ export function PasswordRecoveryCard({
                 className="flex items-start gap-2.5 rounded-xl border border-[#F0C7BF] bg-[#FDF3F0] px-3.5 py-3 text-xs leading-relaxed text-[#98362B] dark:border-[#5C2D26] dark:bg-[#2A1714] dark:text-[#F4A28C]"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{copy.expiredMessage}</span>
+                <span>{t('account.recovery.expiredMessage')}</span>
               </div>
 
               <button
@@ -152,13 +161,13 @@ export function PasswordRecoveryCard({
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#173D35] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#1F5146] dark:bg-[#2A6B5C] dark:hover:bg-[#34806E]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                <span>{copy.backToLogin}</span>
+                <span>{t('account.recovery.backToLogin')}</span>
               </button>
             </div>
           ) : (
             <>
               <h1 className="font-display text-xl font-bold tracking-tight text-[#173D35] dark:text-[#F4F2EC]">
-                {copy.title}
+                {t('account.recovery.title')}
               </h1>
 
               {submitError && (
@@ -177,7 +186,7 @@ export function PasswordRecoveryCard({
                     htmlFor="recovery-new-password"
                     className="block text-xs font-medium text-[#2E3833] dark:text-[#E2EAE6]"
                   >
-                    {copy.newPasswordLabel}
+                    {t('account.recovery.newPasswordLabel')}
                   </label>
                   <div className="relative mt-1">
                     <input
@@ -195,7 +204,7 @@ export function PasswordRecoveryCard({
                     <button
                       type="button"
                       onClick={() => setShowNewPassword((prev) => !prev)}
-                      aria-label={showNewPassword ? copy.hidePassword : copy.showPassword}
+                      aria-label={showNewPassword ? t('account.recovery.hidePassword') : t('account.recovery.showPassword')}
                       className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[#7B8681] hover:text-[#173D35] dark:hover:text-white"
                     >
                       {showNewPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -217,7 +226,7 @@ export function PasswordRecoveryCard({
                     htmlFor="recovery-confirm-password"
                     className="block text-xs font-medium text-[#2E3833] dark:text-[#E2EAE6]"
                   >
-                    {copy.confirmPasswordLabel}
+                    {t('account.recovery.confirmPasswordLabel')}
                   </label>
                   <div className="relative mt-1">
                     <input
@@ -235,7 +244,7 @@ export function PasswordRecoveryCard({
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword((prev) => !prev)}
-                      aria-label={showConfirmPassword ? copy.hidePassword : copy.showPassword}
+                      aria-label={showConfirmPassword ? t('account.recovery.hidePassword') : t('account.recovery.showPassword')}
                       className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[#7B8681] hover:text-[#173D35] dark:hover:text-white"
                     >
                       {showConfirmPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -258,7 +267,7 @@ export function PasswordRecoveryCard({
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#173D35] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#1F5146] disabled:opacity-60 dark:bg-[#2A6B5C] dark:hover:bg-[#34806E]"
                 >
                   {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  <span>{copy.saveButton}</span>
+                  <span>{t('account.recovery.saveButton')}</span>
                 </button>
               </form>
             </>
