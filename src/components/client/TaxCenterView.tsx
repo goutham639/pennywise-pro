@@ -207,6 +207,30 @@ export function TaxCenterView({
   const rules = CRA_TAX_YEAR_RULES[selectedYear] ?? CRA_TAX_YEAR_RULES[2025];
   const provinceName =
     CANADIAN_PROVINCES.find((p) => p.code === profile.province)?.name ?? profile.province;
+  // French needs the article with the province ("de l’Ontario", "du Québec"); English strings ignore this.
+  const FRENCH_PROVINCE_OF: Record<string, string> = {
+    AB: 'de l’Alberta',
+    BC: 'de la Colombie-Britannique',
+    MB: 'du Manitoba',
+    NB: 'du Nouveau-Brunswick',
+    NL: 'de Terre-Neuve-et-Labrador',
+    NS: 'de la Nouvelle-Écosse',
+    NT: 'des Territoires du Nord-Ouest',
+    NU: 'du Nunavut',
+    ON: 'de l’Ontario',
+    PE: 'de l’Île-du-Prince-Édouard',
+    QC: 'du Québec',
+    SK: 'de la Saskatchewan',
+    YT: 'du Yukon',
+  };
+  const provinceOf = FRENCH_PROVINCE_OF[profile.province] ?? `(${provinceName})`;
+  const isFrenchUi = (i18n.language || 'en').toLowerCase().startsWith('fr');
+  const formatBracketLabel = (row: { rate: number; from: number; upTo: number }) => {
+    const rate = isFrenchUi ? `${(row.rate * 100).toFixed(1).replace('.', ',')} %` : `${(row.rate * 100).toFixed(1)}%`;
+    if (row.upTo === Infinity) return t('taxCenter.bracketTop', { rate, from: formatCADWhole(row.from) });
+    if (row.from === 0) return t('taxCenter.bracketFirst', { rate, upTo: formatCADWhole(row.upTo) });
+    return t('taxCenter.bracketMiddle', { rate, from: formatCADWhole(row.from), upTo: formatCADWhole(row.upTo) });
+  };
 
   // Tax Document Checklist derived via shared calculation used by Dashboard & TaxCenter
   const taxChecklist = useMemo(
@@ -768,7 +792,7 @@ export function TaxCenterView({
             <strong className="font-semibold text-[#1E2421] dark:text-[#F4F2EC]">
               {t('taxCenter.assumptionsExclude')}
             </strong>{' '}
-            {t('taxCenter.assumptionsExcludeText', { province: provinceName })}
+            {t('taxCenter.assumptionsExcludeText', { province: provinceName, provinceOf })}
           </div>
         </div>
 
@@ -854,6 +878,7 @@ export function TaxCenterView({
                           {t('taxCenter.whatIf.perDollar', {
                             cents: Math.round((worksheet.illustrativeFederalReductionFromRrsp / effectiveRrspInput) * 100),
                             province: provinceName,
+                            provinceOf,
                           })}
                         </p>
                       </>
@@ -951,7 +976,7 @@ export function TaxCenterView({
                 <tbody className="divide-y divide-[#F2EFE8] dark:divide-[#1B312B]">
                   {worksheet.bracketBreakdown.map((row) => (
                     <tr key={row.label}>
-                      <td className="py-2.5 pr-3 text-[#2E3833] dark:text-[#D6E0DA]">{row.label}</td>
+                      <td className="py-2.5 pr-3 text-[#2E3833] dark:text-[#D6E0DA]">{formatBracketLabel(row)}</td>
                       <td className="px-3 py-2.5 text-right tabular-nums text-[#56615C] tabular-nums dark:text-[#A5B9A5]">
                         {formatMoney(row.taxableInBracket)}
                       </td>
@@ -973,7 +998,7 @@ export function TaxCenterView({
                   </tr>
                   <tr>
                     <td className="py-3 pr-3 font-semibold text-[#173D35] dark:text-[#F4F2EC]">
-                      {t('taxCenter.federalTaxFinal', { province: provinceName })}
+                      {t('taxCenter.federalTaxFinal', { province: provinceName, provinceOf })}
                     </td>
                     <td />
                     <td className="py-3 pl-3 text-right tabular-nums text-sm font-bold text-[#173D35] tabular-nums dark:text-[#D9B66F]">

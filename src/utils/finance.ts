@@ -848,6 +848,10 @@ export interface FederalTaxWorksheetResult {
   bracketBreakdown: Array<{
     label: string;
     rate: number;
+    /** Lower bound of the bracket (0 for the first). */
+    from: number;
+    /** Upper bound of the bracket (Infinity for the top bracket). */
+    upTo: number;
     taxableInBracket: number;
     federalTaxInBracket: number;
   }>;
@@ -861,6 +865,7 @@ function computeProgressiveFederalTax(taxableIncome: number, brackets: FederalTa
   let marginalRate = brackets[0]?.rate ?? 0.15;
 
   const breakdown = brackets.map((b) => {
+    const from = prevCap;
     const bandWidth = b.upTo === Infinity ? Infinity : b.upTo - prevCap;
     const taxableInBracket = Math.max(0, Math.min(remaining, bandWidth));
     const federalTaxInBracket = Math.round(taxableInBracket * b.rate * 100) / 100;
@@ -873,6 +878,8 @@ function computeProgressiveFederalTax(taxableIncome: number, brackets: FederalTa
     return {
       label: b.label,
       rate: b.rate,
+      from,
+      upTo: b.upTo,
       taxableInBracket: Math.round(taxableInBracket * 100) / 100,
       federalTaxInBracket,
     };
