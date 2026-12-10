@@ -183,7 +183,7 @@ export function TransactionsView({
       customStart || undefined,
       customEnd || undefined,
     );
-    return periodScoped.filter((tx) => {
+    const matches = periodScoped.filter((tx) => {
       const isDeduction = isDeductionCreditTransaction(tx);
       if (typeFilter === 'income' && tx.type !== 'income') return false;
       if (typeFilter === 'expense' && (tx.type !== 'expense' || isDeduction)) return false;
@@ -196,6 +196,8 @@ export function TransactionsView({
       }
       return true;
     });
+    // Newest first (ISO dates sort lexically).
+    return [...matches].sort((a, b) => b.transaction_date.localeCompare(a.transaction_date));
   }, [transactions, taxYearFilter, periodFilter, customStart, customEnd, search, typeFilter, statusFilter, categoryFilter]);
 
   useEffect(() => {

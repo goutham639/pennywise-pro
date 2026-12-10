@@ -362,7 +362,7 @@ const resources = {
           merchant: 'Commerçant',
           amount: 'Montant ($ CA)',
         },
-        unverifiedBanner: '{{count}} transaction{{plural}} non vérifiée{{plural}} dans cette plage de dates est exclue des rapports financiers confirmés jusqu’à ce qu’elle soit vérifiée par confirmation de document ou par votre administrateur fiscal.',
+        unverifiedBanner: 'Transactions non vérifiées dans cette plage de dates : {{count}}. Elles sont exclues des rapports financiers confirmés jusqu’à leur vérification par confirmation de document ou par votre administrateur fiscal.',
         noVerified: 'Aucune transaction vérifiée pour cette période',
         noVerifiedDesc: 'Seules les transactions validées apparaissent dans les rapports financiers confirmés. Confirmez les documents extraits ou demandez à votre administrateur fiscal de vérifier les entrées enregistrées.',
       },

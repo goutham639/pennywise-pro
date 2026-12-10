@@ -281,7 +281,6 @@ export function ReportsView({
         <div className="flex items-start gap-2.5 rounded-[24px] border border-[#DFC484]/85 bg-gradient-to-br from-[#FBF2DA] via-[#FCF7E8] to-[#FEFBF3] p-4 text-xs text-[#6B5018] shadow-[0_10px_24px_-12px_rgba(154,113,36,0.16)] dark:border-[#5D4E29] dark:from-[#302815] dark:via-[#252013] dark:to-[#1D1A12] dark:text-[#E6CC90]">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#A06218] dark:text-[#D9B66F]" />
           <p>
-            <strong>{unverifiedCount}</strong>{' '}
             {t('reportsView.unverifiedBanner', {
               count: unverifiedCount,
               plural: unverifiedCount === 1 ? '' : 's',

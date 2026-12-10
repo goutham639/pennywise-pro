@@ -25,7 +25,7 @@ export const adminEn = {
         appointmentDefaultTitle: 'Consultation Request',
         appointmentMeta: '{{date}} at {{time}}',
         unverifiedTxTitle: '{{count}} unverified transaction ({{amount}})',
-        unverifiedTxTitle_plural: '{{count}} unverified transactions ({{amount}})',
+        unverifiedTxTitle_other: '{{count}} unverified transactions ({{amount}})',
         txMeta: 'Latest entry {{date}}',
         defaultClientName: 'Assigned Client',
       },
@@ -61,7 +61,7 @@ export const adminEn = {
       summary: {
         totalIncome: 'Total Recorded Income',
         totalExpenses: 'Total Recorded Expenses',
-        netIncome: 'Income Minus Recorded Expenses',
+        netIncome: 'Net Cash Flow',
       },
       transactions: {
         title: 'Client Financial Transactions ({{count}})',
@@ -174,6 +174,18 @@ export const adminEn = {
       systemScope: 'System',
     },
   },
+  auditActions: {
+    document_ai_extracted: 'Document AI-extracted',
+    document_uploaded: 'Document uploaded',
+    missing_document_requested: 'Missing document requested',
+    transaction_verified: 'Transaction verified',
+    appointment_confirmed: 'Appointment confirmed',
+    appointment_cancelled: 'Appointment cancelled',
+    appointment_rescheduled: 'Appointment rescheduled',
+    admin_verified_bank_statement: 'Bank statement verified',
+    advisor_assigned: 'Advisor assigned',
+    role_changed: 'Role changed',
+  },
 };
 
 export const adminFr = {
@@ -203,7 +215,7 @@ export const adminFr = {
         appointmentDefaultTitle: 'Demande de consultation',
         appointmentMeta: '{{date}} à {{time}}',
         unverifiedTxTitle: '{{count}} transaction non vérifiée ({{amount}})',
-        unverifiedTxTitle_plural: '{{count}} transactions non vérifiées ({{amount}})',
+        unverifiedTxTitle_other: '{{count}} transactions non vérifiées ({{amount}})',
         txMeta: 'Dernière écriture le {{date}}',
         defaultClientName: 'Client attribué',
       },
@@ -239,7 +251,7 @@ export const adminFr = {
       summary: {
         totalIncome: 'Total des revenus enregistrés',
         totalExpenses: 'Total des dépenses enregistrées',
-        netIncome: 'Revenus moins dépenses enregistrées',
+        netIncome: 'Flux de trésorerie net',
       },
       transactions: {
         title: 'Transactions financières du client ({{count}})',
@@ -351,5 +363,17 @@ export const adminFr = {
       fallbackClient: 'Client',
       systemScope: 'Système',
     },
+  },
+  auditActions: {
+    document_ai_extracted: 'Document extrait par IA',
+    document_uploaded: 'Document téléversé',
+    missing_document_requested: 'Document manquant demandé',
+    transaction_verified: 'Transaction vérifiée',
+    appointment_confirmed: 'Rendez-vous confirmé',
+    appointment_cancelled: 'Rendez-vous annulé',
+    appointment_rescheduled: 'Rendez-vous déplacé',
+    admin_verified_bank_statement: 'Relevé bancaire vérifié',
+    advisor_assigned: 'Conseiller assigné',
+    role_changed: 'Rôle modifié',
   },
 };

@@ -62,7 +62,13 @@ export function AdminClientsView({
   }, [transactions]);
 
   const clientTx = useMemo(
-    () => (activeClient ? transactions.filter((t) => t.client_id === activeClient.id) : []),
+    () =>
+      activeClient
+        ? transactions
+            .filter((t) => t.client_id === activeClient.id)
+            // Newest first (ISO dates sort lexically).
+            .sort((a, b) => b.transaction_date.localeCompare(a.transaction_date))
+        : [],
     [transactions, activeClient],
   );
   const filteredClientTx = useMemo(() => {

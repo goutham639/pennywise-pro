@@ -24,6 +24,7 @@ import { KpiSparkline, type SparklinePoint } from '../shared/KpiSparkline';
 import { PageHeader } from '../shared/PageHeader';
 import { StatusLabel } from '../shared/UiPrimitives';
 import { useTranslation } from 'react-i18next';
+import { auditActionLabel } from '../../utils/auditActionLabel';
 
 function buildRealDateSeries(isoDates: string[], cumulative = false): SparklinePoint[] {
   const cleanDays = isoDates
@@ -717,8 +718,8 @@ export function AdminDashboard({
               <ul className="divide-y divide-[#EFECE4] dark:divide-[#1E332D]">
                 {auditLogs.slice(0, 3).map((log) => (
                   <li key={log.id} className="px-5 py-3">
-                    <p className="text-xs font-medium capitalize text-[#1E2421] dark:text-[#F4F2EC]">
-                      {log.action.replace(/_/g, ' ')}
+                    <p className="text-xs font-medium text-[#1E2421] dark:text-[#F4F2EC]">
+                      {auditActionLabel(log.action, t)}
                     </p>
                     <p className="mt-0.5 text-xs text-[#56615C] dark:text-[#A5B9A5]">
                       {log.actor_name || t('admin.dashboard.auditTrail.fallbackUser')} · {formatDate(log.created_at)}

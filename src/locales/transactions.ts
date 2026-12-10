@@ -5,7 +5,7 @@ export const transactionsEn = {
       filteredIncome: 'Filtered Income ({{count}})',
       filteredExpenses: 'Filtered Expenses ({{count}})',
       deductionsCredits: 'Deductions & credits ({{count}})',
-      incomeMinusExpenses: 'Income Minus Expenses',
+      incomeMinusExpenses: 'Net Cash Flow',
     },
     duplicate: {
       title: 'Possible duplicate purchase detected',
@@ -110,7 +110,7 @@ export const transactionsFr = {
       filteredIncome: 'Revenus filtrés ({{count}})',
       filteredExpenses: 'Dépenses filtrées ({{count}})',
       deductionsCredits: 'Déductions et crédits ({{count}})',
-      incomeMinusExpenses: 'Revenus moins dépenses',
+      incomeMinusExpenses: 'Flux de trésorerie net',
     },
     duplicate: {
       title: 'Achat en double possible',

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Shield } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { auditActionLabel } from '../../utils/auditActionLabel';
 import type { AuditLog, UserProfile } from '../../types';
 import { formatDate } from '../../utils/finance';
 import { PageHeader } from '../shared/PageHeader';
@@ -86,7 +87,7 @@ export function AdminAuditView({ auditLogs, assignedClients }: AdminAuditViewPro
                     <td className="px-4 py-3">
                       <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1E2421] dark:text-[#F4F2EC] whitespace-nowrap">
                         <Shield className="h-3.5 w-3.5 text-[#173D35] dark:text-[#D9B66F]" />
-                        {log.action.replace(/_/g, ' ')}
+                        {auditActionLabel(log.action, t)}
                       </span>
                     </td>
                     <td className="px-6 py-3 tabular-nums text-[11px] text-[#56615C] dark:text-[#A5B9A5]">
