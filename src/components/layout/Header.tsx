@@ -210,7 +210,7 @@ export function Header({
                             )}
                           </div>
                           <p className="mt-1 text-xs leading-relaxed text-[#56615C] dark:text-[#B3C1BA]">
-                            {localizeNotificationMessage(notif.message, t)}
+                            {localizeNotificationMessage(notif.message, t, notif.title)}
                           </p>
                           <div className="mt-2 flex items-center justify-between text-[11px] text-[#6B7671] dark:text-[#9AA9A2]">
                             <span className="tabular-nums tabular-nums">

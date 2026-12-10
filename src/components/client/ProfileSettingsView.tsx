@@ -268,7 +268,7 @@ export function ProfileSettingsView({
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="text-sm font-medium text-[#1E2421] dark:text-[#F4F2EC]">{localizeNotificationTitle(n.title, t)}</p>
-                        <p className="mt-1 text-xs leading-relaxed text-[#56615C] dark:text-[#B3C1BA]">{localizeNotificationMessage(n.message, t)}</p>
+                        <p className="mt-1 text-xs leading-relaxed text-[#56615C] dark:text-[#B3C1BA]">{localizeNotificationMessage(n.message, t, n.title)}</p>
                         <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-[#6B7671] dark:text-[#9AA9A2]">
                           <span>{formatShortDate(n.created_at)}</span>
                           {(profile.role !== 'client' || n.email_delivery_status !== 'not_configured') && (

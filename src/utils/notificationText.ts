@@ -37,7 +37,30 @@ export function localizeNotificationTitle(title: string, t: TFunction): string {
   return title;
 }
 
-export function localizeNotificationMessage(message: string, t: TFunction): string {
+/** True when the title names an appointment ("… — Dec 4, 2026 at 10:00") whose time has passed. */
+function appointmentHasPassed(title: string | undefined, now: Date = new Date()): boolean {
+  if (!title) return false;
+  const m = title.match(/^Appointment (?:Confirmed|Rescheduled) — (.+) at (\d{1,2}):(\d{2})$/);
+  if (!m) return false;
+  const iso = toIsoDate(m[1]);
+  if (!iso) return false;
+  const [y, mo, d] = iso.split('-').map(Number);
+  const when = new Date(y, mo - 1, d, Number(m[2]), Number(m[3]));
+  return when.getTime() < now.getTime();
+}
+
+/**
+ * `title` is optional; when given, confirmed/rescheduled appointment messages whose
+ * appointment is already over say so instead of calling it "upcoming".
+ */
+export function localizeNotificationMessage(message: string, t: TFunction, title?: string): string {
+  if (
+    appointmentHasPassed(title) &&
+    (message === 'Your tax administrator has confirmed your upcoming consultation.' ||
+      message === 'Your tax administrator updated the date and time of your upcoming appointment.')
+  ) {
+    return t('notificationText.appointmentPassedMessage');
+  }
   switch (message) {
     case 'Your tax administrator has confirmed your upcoming consultation.':
       return t('notificationText.confirmedMessage');
