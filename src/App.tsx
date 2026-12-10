@@ -65,6 +65,7 @@ import {
   assignClientRpc,
   fetchLiveSuperadminDirectory,
   invokeDocumentExtraction,
+  ExtractionTimeoutError,
   invokeInquiryNotificationEmail,
   invokeNotificationEmail,
   invokeTaxAssistant,
@@ -837,22 +838,34 @@ export default function App() {
       );
       return true;
     } catch (err) {
+      const markFailedLocally = () =>
+        setDocuments((prev) => prev.map((d) => (d.id === doc.id ? { ...d, status: 'Failed' } : d)));
       if (mode === 'live' && supabase) {
         try {
           const liveData = await loadLiveWorkspaceData(currentUser);
-          setDocuments(liveData.documents);
+          // If the server is still mid-run after a client timeout, don't leave the card spinning:
+          // show it as Failed (retryable); the next reload reflects whatever the server finishes with.
+          setDocuments(
+            liveData.documents.map((d) =>
+              d.id === doc.id && d.status === 'Processing' ? { ...d, status: 'Failed' } : d,
+            ),
+          );
           setExtractions(liveData.extractions);
         } catch {
-          setDocuments((prev) => prev.map((d) => (d.id === doc.id ? { ...d, status: 'Failed' } : d)));
+          markFailedLocally();
         }
       } else {
-        setDocuments((prev) => prev.map((d) => (d.id === doc.id ? { ...d, status: 'Failed' } : d)));
+        markFailedLocally();
       }
-      pushToast(
-        'error',
-        t('toasts.extractionFailed'),
-        err instanceof Error ? err.message : t('toasts.extractionFailedDesc'),
-      );
+      if (err instanceof ExtractionTimeoutError) {
+        pushToast('error', t('shell.extraction.timeoutTitle'), t('shell.extraction.timeoutDesc'));
+      } else {
+        pushToast(
+          'error',
+          t('toasts.extractionFailed'),
+          err instanceof Error ? err.message : t('toasts.extractionFailedDesc'),
+        );
+      }
       return false;
     }
   };

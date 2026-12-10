@@ -60,6 +60,7 @@ import {
 import { BankStatementReviewPanel } from '../shared/BankStatementReviewPanel';
 import { ItemizedReceiptEditor } from '../shared/ItemizedReceiptEditor';
 import { PennyNote } from '../shared/PennyMascot';
+import { ExtractionProgress, ScanningDocIcon } from '../shared/ExtractionProgress';
 import {
   EmptyState,
   PaymentStatusLabel,
@@ -599,11 +600,15 @@ function DocumentCard({
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         {/* Left: Icon, Merchant/Filename, Metadata */}
         <div className="flex min-w-0 flex-1 items-start gap-3.5">
-          <div
-            className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconTileClass}`}
-          >
-            {confirmed ? <ShieldCheck className="h-5 w-5" /> : <FileText className="h-5 w-5" />}
-          </div>
+          {activeStatus === 'Processing' ? (
+            <ScanningDocIcon />
+          ) : (
+            <div
+              className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconTileClass}`}
+            >
+              {confirmed ? <ShieldCheck className="h-5 w-5" /> : <FileText className="h-5 w-5" />}
+            </div>
+          )}
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -863,6 +868,8 @@ function DocumentCard({
           </div>
         </div>
       </div>
+
+      {activeStatus === 'Processing' && <ExtractionProgress />}
 
       {/* Collapsible Expanded Details Section */}
       {isExpanded && (

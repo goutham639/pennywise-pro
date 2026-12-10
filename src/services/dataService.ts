@@ -387,6 +387,18 @@ export async function uploadLiveDocument(
   return data as FinancialDocument;
 }
 
+/** Client-side ceiling. The edge function gives Gemini 50 s per call (statements make two calls). */
+const EXTRACTION_CLIENT_TIMEOUT_MS = 120_000;
+const EXTRACTION_POLL_MS = 4_000;
+
+/** Thrown when extraction did not finish in time; the UI shows a friendly retry message. */
+export class ExtractionTimeoutError extends Error {
+  constructor() {
+    super('Document extraction timed out.');
+    this.name = 'ExtractionTimeoutError';
+  }
+}
+
 export async function invokeDocumentExtraction(params: {
   mode: 'live' | 'demo';
   document: FinancialDocument;
@@ -394,10 +406,64 @@ export async function invokeDocumentExtraction(params: {
   const { mode, document } = params;
 
   if (mode === 'live' && supabase) {
-    const { data, error } = await supabase.functions.invoke('extract-document', {
+    const client = supabase;
+    // Two guards so the card can never spin forever:
+    // 1. a hard client timeout on the request itself;
+    // 2. a watcher on the document row: if the server already moved it out of
+    //    'Processing' (Failed or Review Required) but the HTTP response got lost,
+    //    stop waiting and let the caller reload from the database.
+    const controller = new AbortController();
+    const invokePromise = client.functions.invoke('extract-document', {
       body: { documentId: document.id },
+      signal: controller.signal,
+      timeout: EXTRACTION_CLIENT_TIMEOUT_MS,
     });
+
+    let stopWatching = false;
+    const watchPromise = (async (): Promise<'Failed' | 'done' | null> => {
+      let sawProcessing = false;
+      while (!stopWatching) {
+        await new Promise((r) => setTimeout(r, EXTRACTION_POLL_MS));
+        if (stopWatching) return null;
+        const { data: row } = await client.from('documents').select('status').eq('id', document.id).maybeSingle();
+        const status = row?.status as string | undefined;
+        if (status === 'Processing') sawProcessing = true;
+        else if (sawProcessing && status) return status === 'Failed' ? 'Failed' : 'done';
+      }
+      return null;
+    })();
+
+    const outcome = await Promise.race([
+      invokePromise.then((r) => ({ kind: 'response' as const, ...r })),
+      watchPromise.then((w) => ({ kind: 'watch' as const, status: w })),
+    ]).finally(() => {
+      stopWatching = true;
+    });
+
+    let response: Awaited<typeof invokePromise>;
+    if (outcome.kind === 'watch') {
+      // The row changed but the response hasn't arrived. Give the real response a short grace
+      // period so specific errors (rate limit, bad file) still reach the user.
+      const late = await Promise.race([
+        invokePromise,
+        new Promise<null>((r) => setTimeout(() => r(null), 3_000)),
+      ]);
+      if (!late) {
+        controller.abort();
+        if (outcome.status === 'Failed') throw new ExtractionTimeoutError();
+        return { extraction: {}, source: 'Supabase Edge Function (extract-document)' };
+      }
+      response = late;
+    } else {
+      response = outcome;
+    }
+
+    const { data, error } = response;
     if (error) {
+      const name = (error as { name?: string }).name ?? '';
+      if (/abort|timeout/i.test(name) || /abort|timed? ?out/i.test(error.message)) {
+        throw new ExtractionTimeoutError();
+      }
       throw new Error(
         `Supabase Edge Function (extract-document) failed: ${error.message}. Ensure the Edge Function is deployed and GEMINI_API_KEY is set in Supabase secrets.`,
       );
@@ -412,17 +478,26 @@ export async function invokeDocumentExtraction(params: {
   }
 
   // Demo Mode: Call real server-side Gemini endpoint (/api/ai/extract-document)
-  const response = await fetch('/api/ai/extract-document', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      fileName: document.file_name,
-      mimeType: document.mime_type,
-      documentType: document.document_type,
-      base64Data: document.demo_base64,
-      textContent: document.demo_preview_text,
-    }),
-  });
+  let response: Response;
+  try {
+    response = await fetch('/api/ai/extract-document', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(EXTRACTION_CLIENT_TIMEOUT_MS),
+      body: JSON.stringify({
+        fileName: document.file_name,
+        mimeType: document.mime_type,
+        documentType: document.document_type,
+        base64Data: document.demo_base64,
+        textContent: document.demo_preview_text,
+      }),
+    });
+  } catch (err) {
+    if (err instanceof DOMException && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+      throw new ExtractionTimeoutError();
+    }
+    throw err;
+  }
 
   const payload = await response.json();
   if (!response.ok) {

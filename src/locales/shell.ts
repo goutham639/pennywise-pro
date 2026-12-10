@@ -25,6 +25,20 @@ export const shellEn = {
       signOutConfirmDesc: 'Are you sure you want to sign out of your account?',
       cancel: 'Cancel',
     },
+    extraction: {
+      stages: {
+        reading: 'Reading your document…',
+        amounts: 'Finding the vendor, date and total…',
+        taxes: 'Separating GST/HST, PST and QST…',
+        category: 'Matching a CRA-friendly category…',
+        duplicates: 'Checking for duplicates in your ledger…',
+      },
+      steps: { reading: 'Read', amounts: 'Totals', taxes: 'Taxes', category: 'Category', duplicates: 'Duplicates' },
+      elapsed: '{{seconds}}s',
+      slow: 'Taking longer than usual — Gemini is busy. Hang tight…',
+      timeoutTitle: 'Extraction took too long',
+      timeoutDesc: 'The AI service did not answer in time. Your file is safe — click Extract to try again.',
+    },
     festive: {
       turnOn: 'Turn on holiday theme',
       turnOff: 'Turn off holiday theme',
@@ -136,6 +150,20 @@ export const shellFr = {
       signOutConfirmTitle: 'Se déconnecter ?',
       signOutConfirmDesc: 'Êtes-vous certain de vouloir vous déconnecter de votre compte ?',
       cancel: 'Annuler',
+    },
+    extraction: {
+      stages: {
+        reading: 'Lecture de votre document…',
+        amounts: 'Recherche du fournisseur, de la date et du total…',
+        taxes: 'Séparation de la TPS/TVH, de la TVP et de la TVQ…',
+        category: 'Choix d’une catégorie adaptée à l’ARC…',
+        duplicates: 'Recherche de doublons dans votre registre…',
+      },
+      steps: { reading: 'Lecture', amounts: 'Totaux', taxes: 'Taxes', category: 'Catégorie', duplicates: 'Doublons' },
+      elapsed: '{{seconds}} s',
+      slow: 'Plus long que d’habitude — Gemini est occupé. Merci de patienter…',
+      timeoutTitle: 'L’extraction a pris trop de temps',
+      timeoutDesc: 'Le service d’IA n’a pas répondu à temps. Votre fichier est en sécurité — cliquez sur Extraire pour réessayer.',
     },
     festive: {
       turnOn: 'Activer le thème des fêtes',
