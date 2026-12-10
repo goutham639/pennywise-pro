@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bell, CheckCheck, ChevronDown, LogOut, Menu, Moon, Settings, Snowflake, Sun } from 'lucide-react';
 import { toggleFestiveMode, useFestiveMode } from '../../utils/festive';
@@ -58,6 +58,7 @@ export function Header({
     localStorage.setItem('pennywise-pro-lng', lng);
   };
 
+  const userMenuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!userMenuOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -65,9 +66,40 @@ export function Header({
         setUserMenuOpen(false);
       }
     };
+    const handlePointerDown = (e: PointerEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
+    };
   }, [userMenuOpen]);
+
+  // Close the notifications panel on any click outside it, or on Escape.
+  // (A fixed full-screen overlay doesn't work here: the header's backdrop-blur
+  // makes it a containing block, so the overlay only covered the header strip.)
+  const notifRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!notificationsOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        onCloseNotifications();
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseNotifications();
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [notificationsOpen, onCloseNotifications]);
 
   const firstName = formatFirstName(currentUser.full_name, currentUser.email);
   const displayName = formatDisplayName(currentUser.full_name, currentUser.email);
@@ -101,7 +133,7 @@ export function Header({
 
         {/* Client Notifications Bell + Interactive Popover */}
         {!isAdmin && (
-          <div className="relative">
+          <div ref={notifRef} className="relative">
             <button
               type="button"
               onClick={() => {
@@ -122,10 +154,6 @@ export function Header({
 
             {notificationsOpen && (
               <>
-                <div
-                  className="fixed inset-0 z-30"
-                  onClick={onCloseNotifications}
-                />
                 <div className="absolute right-0 z-40 mt-2 w-80 sm:w-96 rounded-2xl border border-[#E5E1D8] bg-white shadow-xl dark:border-[#223A34] dark:bg-[#132420]">
                   <div className="flex items-center justify-between border-b border-[#EFECE3] px-4 py-3 dark:border-[#1E352F]">
                     <div>
@@ -286,7 +314,7 @@ export function Header({
         </button>
 
         {/* User Chip + Account Dropdown Menu */}
-        <div className="relative">
+        <div ref={userMenuRef} className="relative">
           <button
             type="button"
             onClick={() => {
@@ -311,10 +339,6 @@ export function Header({
 
           {userMenuOpen && (
             <>
-              <div
-                className="fixed inset-0 z-30"
-                onClick={() => setUserMenuOpen(false)}
-              />
               <div
                 role="menu"
                 aria-label={t('shell.header.accountMenu')}
