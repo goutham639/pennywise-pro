@@ -488,7 +488,7 @@ export function TransactionsView({
             </div>
 
             <select
-              aria-label="Filter by tax year"
+              aria-label={t('transactionsPage.filters.taxYearAria')}
               value={taxYearFilter}
               onChange={(e) => setTaxYearFilter(e.target.value)}
               disabled={periodFilter === 'custom'}
@@ -502,21 +502,21 @@ export function TransactionsView({
             </select>
 
             <select
-              aria-label="Filter by period"
+              aria-label={t('transactionsPage.filters.periodAria')}
               value={periodFilter}
               onChange={(e) => setPeriodFilter(e.target.value)}
               className="rounded-xl border border-[#DDD8CE] bg-white px-3 py-2 text-xs text-[#323C37] focus:border-[#173D35] focus:outline-none dark:border-[#29443C] dark:bg-[#132420] dark:text-[#E5ECE8]"
             >
               <option value="full">{t('transactionsPage.filters.fullPeriod')}</option>
-              <option value="q1">Q1 (Jan–Mar)</option>
-              <option value="q2">Q2 (Apr–Jun)</option>
-              <option value="q3">Q3 (Jul–Sep)</option>
-              <option value="q4">Q4 (Oct–Dec)</option>
+              <option value="q1">{t('transactionsPage.filters.q1')}</option>
+              <option value="q2">{t('transactionsPage.filters.q2')}</option>
+              <option value="q3">{t('transactionsPage.filters.q3')}</option>
+              <option value="q4">{t('transactionsPage.filters.q4')}</option>
               <option value="custom">{t('transactionsPage.filters.customRange')}</option>
             </select>
 
             <select
-              aria-label="Filter by category"
+              aria-label={t('transactionsPage.filters.categoryAria')}
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
               className="rounded-xl border border-[#DDD8CE] bg-white px-3 py-2 text-xs text-[#323C37] focus:border-[#173D35] focus:outline-none dark:border-[#29443C] dark:bg-[#132420] dark:text-[#E5ECE8]"
@@ -530,7 +530,7 @@ export function TransactionsView({
             </select>
 
             <select
-              aria-label="Filter by verification status"
+              aria-label={t('transactionsPage.filters.statusAria')}
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'all' | 'verified' | 'recorded')}
               className="rounded-xl border border-[#DDD8CE] bg-white px-3 py-2 text-xs text-[#323C37] focus:border-[#173D35] focus:outline-none dark:border-[#29443C] dark:bg-[#132420] dark:text-[#E5ECE8]"
@@ -766,7 +766,7 @@ export function TransactionsView({
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                aria-label="Close modal"
+                aria-label={t('transactionsPage.modal.closeModal')}
                 className="rounded-lg p-1 text-[#7B8681] hover:bg-[#F7F5EF] hover:text-[#1E2421] dark:hover:bg-[#1C332D]"
               >
                 <X className="h-4 w-4" />
@@ -963,7 +963,7 @@ export function TransactionsView({
               <button
                 type="button"
                 onClick={() => setDetailTx(null)}
-                aria-label="Close details"
+                aria-label={t('transactionsPage.modal.closeDetails')}
                 className="rounded-lg p-1 text-[#7B8681] hover:bg-[#F7F5EF] hover:text-[#1E2421] dark:hover:bg-[#1C332D]"
               >
                 <X className="h-4 w-4" />

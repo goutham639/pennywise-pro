@@ -432,7 +432,7 @@ export function ClientDashboard({
         <button
           type="button"
           onClick={() => navigateToFilteredTransactions('income')}
-          aria-label="Total Income — open income transactions"
+          aria-label={t('dashboard.kpi.incomeAria')}
           className="group relative w-full cursor-pointer overflow-hidden rounded-[24px] border border-[#9FCAB4] bg-gradient-to-br from-[#D5ECE0] via-[#E5F4EC] to-[#F3FAF6] p-5 text-left shadow-[0_12px_28px_-10px_rgba(23,61,53,0.18),0_3px_10px_-3px_rgba(23,61,53,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#6EA88C] hover:shadow-[0_18px_36px_-10px_rgba(23,61,53,0.24),0_6px_14px_-3px_rgba(23,61,53,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#173D35]/50 active:translate-y-0 dark:border-[#2E5E4E] dark:from-[#163B30] dark:via-[#143028] dark:to-[#102620] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.5),0_4px_12px_-4px_rgba(0,0,0,0.3)] dark:hover:border-[#498C76] dark:hover:shadow-[0_20px_42px_-10px_rgba(0,0,0,0.6)] dark:focus-visible:ring-[#D9B66F]/50"
         >
           <div className="flex items-center justify-between gap-2">
@@ -458,7 +458,7 @@ export function ClientDashboard({
         <button
           type="button"
           onClick={() => navigateToFilteredTransactions('expense')}
-          aria-label="Total Expenses — open expense transactions"
+          aria-label={t('dashboard.kpi.expensesAria')}
           className="group relative w-full cursor-pointer overflow-hidden rounded-[24px] border border-[#E6B19E] bg-gradient-to-br from-[#F9DDD2] via-[#FBEAE3] to-[#FEF5F1] p-5 text-left shadow-[0_12px_28px_-10px_rgba(184,87,66,0.18),0_3px_10px_-3px_rgba(184,87,66,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D48A71] hover:shadow-[0_18px_36px_-10px_rgba(184,87,66,0.24),0_6px_14px_-3px_rgba(184,87,66,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B84E38]/50 active:translate-y-0 dark:border-[#5D3930] dark:from-[#38211C] dark:via-[#2C1C19] dark:to-[#211816] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.5),0_4px_12px_-4px_rgba(0,0,0,0.3)] dark:hover:border-[#845044] dark:hover:shadow-[0_20px_42px_-10px_rgba(0,0,0,0.6)] dark:focus-visible:ring-[#D9B66F]/50"
         >
           <div className="flex items-center justify-between gap-2">
@@ -484,7 +484,7 @@ export function ClientDashboard({
         <button
           type="button"
           onClick={() => setCashFlowModalOpen(true)}
-          aria-label="Net Cash Flow — open detailed breakdown"
+          aria-label={t('dashboard.kpi.cashFlowAria')}
           className="group relative w-full cursor-pointer overflow-hidden rounded-[24px] border border-[#DFC484] bg-gradient-to-br from-[#F4E4BC] via-[#F9EED2] to-[#FDF8EB] p-5 text-left shadow-[0_12px_28px_-10px_rgba(154,113,36,0.18),0_3px_10px_-3px_rgba(154,113,36,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C5A253] hover:shadow-[0_18px_36px_-10px_rgba(154,113,36,0.25),0_6px_14px_-3px_rgba(154,113,36,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6E1C]/50 active:translate-y-0 dark:border-[#5D4E29] dark:from-[#342C16] dark:via-[#292415] dark:to-[#1F1D14] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.5),0_4px_12px_-4px_rgba(0,0,0,0.3)] dark:hover:border-[#856F39] dark:hover:shadow-[0_20px_42px_-10px_rgba(0,0,0,0.6)] dark:focus-visible:ring-[#D9B66F]/50"
         >
           <div className="flex items-center justify-between gap-2">
@@ -910,7 +910,7 @@ export function ClientDashboard({
               <button
                 type="button"
                 onClick={() => setTxFormOpen(false)}
-                aria-label="Close modal"
+                aria-label={t('dashboard.modal.closeModal')}
                 className="rounded-lg p-1 text-[#7B8681] hover:bg-[#F7F5EF] hover:text-[#1E2421] dark:hover:bg-[#1C332D]"
               >
                 <X className="h-4 w-4" />
@@ -1120,7 +1120,7 @@ export function ClientDashboard({
               <button
                 type="button"
                 onClick={() => setCashFlowModalOpen(false)}
-                aria-label="Close cash flow breakdown"
+                aria-label={t('dashboard.modal.closeCashFlow')}
                 className="rounded-lg p-1 text-[#7B8681] hover:bg-[#F7F5EF] hover:text-[#1E2421] dark:hover:bg-[#1C332D]"
               >
                 <X className="h-4 w-4" />

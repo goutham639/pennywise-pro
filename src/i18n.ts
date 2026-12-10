@@ -74,6 +74,9 @@ const resources = {
           totalIncome: 'Total Income',
           totalExpenses: 'Total Expenses',
           netCashFlow: 'Net Cash Flow',
+          incomeAria: 'Total Income — open income transactions',
+          expensesAria: 'Total Expenses — open expense transactions',
+          cashFlowAria: 'Net Cash Flow — open detailed breakdown',
         },
         needsAttention: {
           title: 'Needs attention',
@@ -146,6 +149,8 @@ const resources = {
         noExpenseRecords: 'No expense entries recorded for this period.',
         cashFlowDisclaimer: 'Recorded cash-flow difference only (total recorded income minus total recorded expenses in CAD). This is not a CRA taxable income calculation.',
         close: 'Close',
+        closeModal: 'Close modal',
+        closeCashFlow: 'Close cash flow breakdown',
       },
       categories: {
         'Home Office & Utilities': 'Home Office & Utilities',
@@ -186,7 +191,8 @@ const resources = {
         'Childcare Expenses': 'Childcare Expenses',
         'Moving Expenses': 'Moving Expenses',
       },
-      reportsPage: {
+    },
+    reportsPage: {
         title: 'Financial Reports',
         downloadCsv: 'Download CSV',
         downloadPdf: 'Download PDF',
@@ -225,6 +231,10 @@ const resources = {
         historyTitle: 'Verified Transaction History ({{count}})',
         taxYear: 'Tax Year {{year}}',
         allYears: 'All Years',
+        filters: {
+          taxYearAria: 'Report tax year filter',
+          periodAria: 'Report period filter',
+        },
         periods: {
           full: 'Full Period',
           q1: 'Q1 (Jan–Mar)',
@@ -254,7 +264,6 @@ const resources = {
         unverifiedBanner: '{{count}} unverified transaction{{plural}} in this date range {{isAre}} excluded from confirmed financial reports until verified via document confirmation or your assigned tax administrator.',
         noVerified: 'No verified transactions for this period',
         noVerifiedDesc: 'Only validated transactions appear in confirmed financial reports. Confirm extracted documents or have your tax administrator verify recorded ledger entries.',
-      },
       },
     },
   },
@@ -296,6 +305,10 @@ const resources = {
         historyTitle: 'Historique des transactions vérifiées ({{count}})',
         taxYear: "Année d'imposition {{year}}",
         allYears: 'Toutes les années',
+        filters: {
+          taxYearAria: "Filtre de l'année d'imposition du rapport",
+          periodAria: 'Filtre de période du rapport',
+        },
         periods: {
           full: 'Période complète',
           q1: 'T1 (Jan–Mar)',
@@ -334,7 +347,7 @@ const resources = {
       taxTeamPage: {
         messages: 'Messages',
         appointments: 'Rendez-vous',
-        taxAdvisorAssigned: 'Conseiller fiscal assigné',
+        taxAdvisorAssigned: 'Conseiller fiscal attribué',
         assigningAdvisor: 'Nous attribuons votre conseiller fiscal — vous serez averti lorsque ce sera fait.',
       },
       assistantPage: {
@@ -343,7 +356,7 @@ const resources = {
         clearConversation: 'Effacer la conversation',
         craLibrary: 'Bibliothèque de références officielles de l’ARC',
         clearTitle: 'Effacer la conversation avec Penny ?',
-        clearDesc: 'Ceci supprime les messages de chat enregistrés pour ce compte. Votre grand livre financier et vos documents ne seront pas affectés.',
+        clearDesc: 'Ceci supprime les messages de la conversation enregistrés pour ce compte. Votre grand livre financier et vos documents ne seront pas affectés.',
         clearBtn: 'Effacer les messages',
       },
       header: {
@@ -385,6 +398,9 @@ const resources = {
           totalIncome: 'Revenu total',
           totalExpenses: 'Dépenses totales',
           netCashFlow: 'Flux de trésorerie net',
+          incomeAria: 'Revenu total — ouvrir les transactions de revenu',
+          expensesAria: 'Dépenses totales — ouvrir les transactions de dépense',
+          cashFlowAria: 'Flux de trésorerie net — ouvrir la ventilation détaillée',
         },
         needsAttention: {
           title: 'À traiter',
@@ -457,6 +473,8 @@ const resources = {
           noExpenseRecords: 'Aucune dépense enregistrée pour cette période.',
           cashFlowDisclaimer: "Différence de flux de trésorerie enregistré uniquement (revenus totaux enregistrés moins dépenses totales enregistrées en $ CA). Il ne s'agit pas d'un calcul de revenu imposable de l'ARC.",
           close: 'Fermer',
+          closeModal: 'Fermer la boîte de dialogue',
+          closeCashFlow: 'Fermer la ventilation du flux de trésorerie',
         },
         categories: {
           'Home Office & Utilities': 'Bureau à domicile et services publics',

@@ -368,7 +368,8 @@ export function calculateCategoryBreakdown(
   transactions: Transaction[],
   type: 'income' | 'expense' | 'deduction' = 'expense',
 ): CategoryBreakdownItem[] {
-  const filtered = transactions.filter((t) => {
+  const cleanTransactions = getCleanTransactionsWithoutDuplicates(transactions);
+  const filtered = cleanTransactions.filter((t) => {
     if (type === 'income') return t.type === 'income';
     if (type === 'deduction') return isDeductionCreditTransaction(t);
     return t.type === 'expense' && !isDeductionCreditTransaction(t);

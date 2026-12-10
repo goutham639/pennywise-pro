@@ -83,7 +83,7 @@ export function TaxCenter({
       const uploaded = await uploadLiveDocument(file, profile.id, docType, notes);
       setDocuments((prev) => [uploaded, ...prev]);
       await appendAudit('document_uploaded', 'document', profile.id, { file_name: file.name }, uploaded.id);
-      pushToast('success', 'Your document has been uploaded.', 'Saved securely in Supabase Private Storage.');
+      pushToast('success', t('taxCenter.docUploadedSuccess'), t('taxCenter.docUploadedLiveDesc'));
       return;
     }
 
@@ -103,7 +103,7 @@ export function TaxCenter({
       demo_base64: base64,
     };
     setDocuments((prev) => [demoDoc, ...prev]);
-    pushToast('success', 'Your document has been uploaded.', 'Staged in Demo Vault — run Gemini extraction to review details.');
+    pushToast('success', t('taxCenter.docUploadedSuccess'), t('taxCenter.docUploadedDemoDesc'));
   };
 
   return (

@@ -77,6 +77,9 @@ export const taxCenterEn = {
       fhsaLifetime: '$40k lifetime',
       medicalThresholdTip: 'Lesser of 3% or cap',
     },
+    docUploadedSuccess: 'Your document has been uploaded.',
+    docUploadedLiveDesc: 'Saved securely in Supabase Private Storage.',
+    docUploadedDemoDesc: 'Staged in Demo Vault — run Gemini extraction to review details.',
     modal: {
       selectDoc: 'Select Document (PDF, JPG, PNG · max 10 MB)',
       docType: 'Document Type',
@@ -90,6 +93,7 @@ export const taxCenterEn = {
       cancel: 'Cancel',
       uploadBtn: 'Upload Document',
       uploading: 'Uploading...',
+      closeModal: 'Close upload dialog',
     },
   },
 };
@@ -173,6 +177,9 @@ export const taxCenterFr = {
       fhsaLifetime: '40 000 $ à vie',
       medicalThresholdTip: 'Moins de 3 % ou plafond',
     },
+    docUploadedSuccess: 'Votre document a été téléversé.',
+    docUploadedLiveDesc: 'Enregistré en toute sécurité dans le stockage privé Supabase.',
+    docUploadedDemoDesc: 'Placé dans le coffre de démo — lancez l’extraction Gemini pour examiner les détails.',
     modal: {
       selectDoc: 'Sélectionner le document (PDF, JPG, PNG · max 10 Mo)',
       docType: 'Type de document',
@@ -186,6 +193,7 @@ export const taxCenterFr = {
       cancel: 'Annuler',
       uploadBtn: 'Téléverser le document',
       uploading: 'Téléversement en cours...',
+      closeModal: 'Fermer la boîte de téléversement',
     },
   },
 };

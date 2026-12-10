@@ -202,7 +202,7 @@ export const accountFr = {
       passwordResetDemoNote: 'Réinitialisation du mot de passe (mode réel seulement)',
       saving: 'Enregistrement...',
       saveChanges: 'Enregistrer les modifications',
-      assignedAdvisorTitle: 'Conseiller fiscal assigné',
+      assignedAdvisorTitle: 'Conseiller fiscal attribué',
       advisor: 'Conseiller fiscal',
       advisorEmail: 'Courriel',
       advisorProvince: 'Province',

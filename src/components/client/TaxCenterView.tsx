@@ -994,7 +994,7 @@ export function TaxCenterView({
               <button
                 type="button"
                 onClick={closeUploadDialog}
-                aria-label="Close upload dialog"
+                aria-label={t('taxCenter.modal.closeModal')}
                 className="rounded-lg p-1.5 text-[#56615C] hover:bg-[#F7F5EF] dark:text-[#A5B9A5] dark:hover:bg-[#192F2A]"
               >
                 <X className="h-4 w-4" />

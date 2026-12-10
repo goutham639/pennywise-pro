@@ -2131,7 +2131,7 @@ export default function App() {
           <PennyMascot mood="thinking" size="md" float />
           <div className="flex items-center gap-2.5">
             <Loader2 className="h-4 w-4 animate-spin text-[#173D35] dark:text-[#D9B66F]" />
-            <span>Verifying PennyWise Pro session...</span>
+            <span>{t('shell.loading.verifyingSession')}</span>
           </div>
         </div>
       </div>
@@ -2224,7 +2224,7 @@ export default function App() {
           {dataLoading ? (
             <div className="flex items-center justify-center py-24 text-sm text-[#56615C] dark:text-[#A5B9A5]">
               <Loader2 className="mr-2.5 h-5 w-5 animate-spin text-[#173D35] dark:text-[#D9B66F]" />
-              Loading authorized financial records...
+              {t('shell.loading.loadingRecords')}
             </div>
           ) : (
             <>

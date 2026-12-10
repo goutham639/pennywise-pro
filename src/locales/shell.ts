@@ -66,6 +66,10 @@ export const shellEn = {
       cancel: 'Cancel',
       dismiss: 'Dismiss notification',
     },
+    loading: {
+      verifyingSession: 'Verifying PennyWise Pro session...',
+      loadingRecords: 'Loading authorized financial records...',
+    },
     penny: {
       alt: {
         happy: 'Penny, your AI financial companion, smiling and waving warmly',
@@ -152,6 +156,10 @@ export const shellFr = {
       confirm: 'Confirmer',
       cancel: 'Annuler',
       dismiss: 'Ignorer la notification',
+    },
+    loading: {
+      verifyingSession: 'Vérification de la session PennyWise Pro...',
+      loadingRecords: 'Chargement des dossiers financiers autorisés...',
     },
     penny: {
       alt: {

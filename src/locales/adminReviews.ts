@@ -107,11 +107,11 @@ export const adminReviewsFr = {
       all: 'Tous les documents',
     },
     queue: {
-      title: 'File des clients assignés ({{count}})',
+      title: 'File des clients attribués ({{count}})',
       emptyTitle: 'Aucun document dans ce filtre',
-      emptyDesc: 'Changez d’onglet ci-dessus pour afficher les documents confirmés ou tous les documents de clients assignés.',
+      emptyDesc: 'Changez d’onglet ci-dessus pour afficher les documents confirmés ou tous les documents de clients attribués.',
       clientMeta: 'Client : {{name}} · {{size}} · {{date}}',
-      fallbackClient: 'Client assigné',
+      fallbackClient: 'Client attribué',
     },
     detail: {
       emptyTitle: 'Sélectionnez un document à examiner',

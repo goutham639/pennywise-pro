@@ -39,7 +39,7 @@ export const assistantFr = {
     clearConversation: 'Effacer la conversation',
     craLibrary: 'Bibliothèque de références officielles de l’ARC',
     clearTitle: 'Effacer la conversation avec Penny ?',
-    clearDescription: 'Ceci supprime les messages de chat enregistrés pour ce compte. Votre grand livre financier et vos documents ne seront pas affectés.',
+    clearDescription: 'Ceci supprime les messages de la conversation enregistrés pour ce compte. Votre grand livre financier et vos documents ne seront pas affectés.',
     clearMessages: 'Effacer les messages',
     closeSources: 'Fermer le panneau des sources',
     closePanel: 'Fermer le panneau',

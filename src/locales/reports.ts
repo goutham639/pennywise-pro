@@ -23,6 +23,10 @@ export const reportsEn = {
     historyTitle: 'Verified Transaction History ({{count}})',
     taxYear: 'Tax Year {{year}}',
     allYears: 'All Years',
+    filters: {
+      taxYearAria: 'Report tax year filter',
+      periodAria: 'Report period filter',
+    },
     periods: {
       full: 'Full Period',
       q1: 'Q1 (Jan–Mar)',
@@ -80,6 +84,10 @@ export const reportsFr = {
     historyTitle: 'Historique des transactions vérifiées ({{count}})',
     taxYear: "Année d'imposition {{year}}",
     allYears: 'Toutes les années',
+    filters: {
+      taxYearAria: "Filtre de l'année d'imposition du rapport",
+      periodAria: 'Filtre de période du rapport',
+    },
     periods: {
       full: 'Période complète',
       q1: 'T1 (Jan–Mar)',

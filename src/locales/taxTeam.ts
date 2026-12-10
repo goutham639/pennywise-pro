@@ -123,9 +123,9 @@ export const taxTeamFr = {
     sectionsLabel: 'Sections de Mon équipe fiscale',
     messages: 'Messages',
     appointments: 'Rendez-vous',
-    taxAdvisorAssigned: 'Conseiller fiscal assigné',
+    taxAdvisorAssigned: 'Conseiller fiscal attribué',
     assigningAdvisor:
-      'Aucun conseiller assigné pour le moment — nous vous en attribuons un et vous serez avisé dès que ce sera fait.',
+      'Aucun conseiller attribué pour le moment — nous vous en attribuons un et vous serez avisé dès que ce sera fait.',
     advisor: {
       role: 'Conseiller',
       online: 'En ligne',
@@ -135,7 +135,7 @@ export const taxTeamFr = {
     form: {
       title: 'Envoyer une nouvelle demande',
       lockedNotice:
-        "L'envoi de nouvelles demandes sera déverrouillé dès qu'un conseiller fiscal vous sera assigné.",
+        "L'envoi de nouvelles demandes sera déverrouillé dès qu'un conseiller fiscal vous sera attribué.",
       subjectLabel: 'Objet',
       subjectPlaceholder: 'ex. déduction des frais de bureau à domicile pour le T2125',
       messageLabel: 'Message',
@@ -185,9 +185,9 @@ export const taxTeamFr = {
       confirmedBannerMessage:
         'Vous avez rendez-vous avec {{advisor}} le {{date}} à {{time}}.',
       formTitle: 'Demander un rendez-vous',
-      assignedAdminLabel: 'Administrateur fiscal assigné :',
+      assignedAdminLabel: 'Administrateur fiscal attribué :',
       lockedNotice:
-        "La prise de rendez-vous sera déverrouillée dès qu'un conseiller fiscal vous sera assigné.",
+        "La prise de rendez-vous sera déverrouillée dès qu'un conseiller fiscal vous sera attribué.",
       dateLabel: 'Date',
       timeSlotLabel: 'Plage horaire',
       noSlotsOption: 'Aucune plage disponible',
@@ -230,9 +230,9 @@ export const taxTeamFr = {
     },
     toasts: {
       inquirySentTitle: 'Demande envoyée à votre équipe fiscale',
-      inquirySentEmailDesc: 'Votre administrateur fiscal assigné a été avisé par courriel.',
+      inquirySentEmailDesc: 'Votre administrateur fiscal attribué a été avisé par courriel.',
       inquirySentPortalDesc:
-        'Votre administrateur fiscal assigné peut la consulter et y répondre dans le portail.',
+        'Votre administrateur fiscal attribué peut la consulter et y répondre dans le portail.',
       inquirySavedEmailWarning: 'Demande enregistrée · Courriel de notification non envoyé',
       demoInquiryTitle: 'Demande démo envoyée',
       demoInquiryDesc:

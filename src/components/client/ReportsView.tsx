@@ -220,7 +220,7 @@ export function ReportsView({
 
         <div className="flex flex-wrap items-center gap-2">
           <select
-            aria-label="Report tax year filter"
+            aria-label={t('reportsView.filters.taxYearAria')}
             value={taxYearFilter}
             onChange={(e) => {
               setTaxYearFilter(e.target.value);
@@ -239,7 +239,7 @@ export function ReportsView({
           </select>
 
           <select
-            aria-label="Report period filter"
+            aria-label={t('reportsView.filters.periodAria')}
             value={periodFilter}
             onChange={(e) => setPeriodFilter(e.target.value)}
             className="rounded-xl border border-[#DDD8CE] bg-white px-3 py-2 text-xs text-[#323C37] dark:border-[#29443C] dark:bg-[#132420] dark:text-[#E5ECE8]"
