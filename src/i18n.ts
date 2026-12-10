@@ -64,6 +64,11 @@ const resources = {
       },
       dashboard: {
         title: 'Dashboard',
+        clownBanner: {
+          title: 'Face your finances head on.',
+          body: 'PennyWise Pro is your friendly money & tax companion.',
+          cta: 'Take control.',
+        },
         uploadDocument: 'Upload Document',
         addTransaction: 'Add Transaction',
         periods: {
@@ -406,6 +411,11 @@ const resources = {
       },
       dashboard: {
         title: 'Tableau de bord',
+        clownBanner: {
+          title: 'Prenez vos finances à bras-le-corps.',
+          body: 'PennyWise Pro est votre compagnon sympathique pour l’argent et les impôts.',
+          cta: 'Prenez le contrôle.',
+        },
         uploadDocument: 'Téléverser un document',
         addTransaction: 'Ajouter une transaction',
         periods: {

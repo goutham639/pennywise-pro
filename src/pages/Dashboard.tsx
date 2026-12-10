@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HolidayGreeting } from '../components/shared/HolidayGreeting';
+import { ClownBanner } from '../components/shared/ClownBanner';
 import { Plus, Upload } from 'lucide-react';
 import { ClientDashboard } from '../components/client/ClientDashboard';
 import { PageHeader } from '../components/shared/PageHeader';
@@ -98,6 +99,8 @@ export function Dashboard({
           </>
         }
       />
+
+      <ClownBanner />
 
       <HolidayGreeting onOpenTaxCenter={() => onNavigate('tax-center')} />
 
