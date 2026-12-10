@@ -1,4 +1,4 @@
-import React, { useEffect, useId } from 'react';
+import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AlertCircle,
@@ -12,50 +12,18 @@ import {
 } from 'lucide-react';
 import type { ToastItem } from '../../types';
 import { PennyMascot, type PennyMood } from './PennyMascot';
+import brandIcon from '../../assets/images/clown_icon.png';
 
 export function BrandMark({ className = 'w-8 h-8' }: { className?: string }) {
-  // Same artwork as public/favicon.svg (gold "P" coin with Penny's sprout).
-  // Gradient ids are made unique per instance so several marks can share a page.
-  const uid = useId().replace(/:/g, '');
-  const bg = `pw-bg-${uid}`;
-  const gold = `pw-gold-${uid}`;
-  const shine = `pw-shine-${uid}`;
+  // Same artwork as public/favicon.svg and the home-screen icons (clown mascot on forest green).
   return (
-    <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id={bg} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#22604F" />
-          <stop offset="1" stopColor="#0F2620" />
-        </linearGradient>
-        <linearGradient id={gold} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#F0D9A0" />
-          <stop offset="0.55" stopColor="#D9B66F" />
-          <stop offset="1" stopColor="#B98A3E" />
-        </linearGradient>
-        <radialGradient id={shine} cx="0.35" cy="0.28" r="0.6">
-          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.4" />
-          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <rect width="512" height="512" rx="114" fill={`url(#${bg})`} />
-      <circle cx="256" cy="284" r="160" fill="#0B1E19" opacity="0.35" />
-      <circle cx="256" cy="274" r="160" fill={`url(#${gold})`} />
-      <circle cx="256" cy="274" r="160" fill={`url(#${shine})`} />
-      <circle cx="256" cy="274" r="134" fill="none" stroke="#A77B33" strokeWidth="7" opacity="0.6" />
-      <path
-        d="M206 370 V182 H276 C318 182 346 206 346 244 C346 282 318 306 276 306 H246 V370 Z M246 272 H272 C292 272 304 262 304 244 C304 226 292 216 272 216 H246 Z"
-        fill="#173D35"
-      />
-      <path d="M330 122 C330 100 340 84 358 74" stroke="#F0D9A0" strokeWidth="14" strokeLinecap="round" fill="none" />
-      <path
-        d="M358 74 C384 58 410 74 401 94 C393 110 370 106 374 92"
-        stroke="#F0D9A0"
-        strokeWidth="12"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <path d="M328 106 C304 74 272 86 277 106 C282 124 312 122 328 106 Z" fill="#F0D9A0" />
-    </svg>
+    <img
+      src={brandIcon}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      className={`${className} select-none rounded-[22%] object-cover`}
+    />
   );
 }
 
