@@ -7,8 +7,9 @@ import {
   Send,
   XCircle,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { ClientInquiry, ClientInquiryStatus, UserProfile } from '../../types';
-import { formatShortDate } from '../../utils/finance';
+import { formatDate } from '../../utils/finance';
 import { PageHeader } from '../shared/PageHeader';
 import { PageActionsSlot } from '../layout/TopBarContext';
 import { EmptyState, StatusLabel } from '../shared/UiPrimitives';
@@ -40,6 +41,8 @@ export function AdminInquiriesView({
   filterResetKey,
   onAnswerInquiry,
 }: AdminInquiriesViewProps) {
+  const { t } = useTranslation();
+
   const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'answered' | 'closed'>(
     initialStatusFilter ?? 'all',
   );
@@ -98,7 +101,7 @@ export function AdminInquiriesView({
     const trimmedReply = replyText.trim();
 
     if (targetStatus === 'answered' && !trimmedReply) {
-      setErrorMsg('Please enter a reply before clicking Send Reply.');
+      setErrorMsg(t('admin.inquiries.replyError'));
       return;
     }
 
@@ -114,7 +117,7 @@ export function AdminInquiriesView({
       setErrorMsg(
         err instanceof Error && err.message
           ? err.message
-          : 'Unable to update this inquiry right now.',
+          : t('admin.inquiries.generalError'),
       );
     } finally {
       setSavingAction(null);
@@ -127,15 +130,15 @@ export function AdminInquiriesView({
         <PageActionsSlot />
       </div>
       <PageHeader
-        title="Client Inquiries"
+        title={t('admin.inquiries.title')}
         actions={
           <div className="flex items-center gap-1 rounded-xl border border-[#E5E1D8] bg-white p-1 dark:border-[#223A34] dark:bg-[#132420]">
             {(
               [
-                { id: 'all', label: `All (${inquiries.length})` },
-                { id: 'open', label: `Open (${openCount})` },
-                { id: 'answered', label: 'Answered' },
-                { id: 'closed', label: 'Closed' },
+                { id: 'all', label: t('admin.inquiries.filterAll', { count: inquiries.length }) },
+                { id: 'open', label: t('admin.inquiries.filterOpen', { count: openCount }) },
+                { id: 'answered', label: t('admin.inquiries.filterAnswered') },
+                { id: 'closed', label: t('admin.inquiries.filterClosed') },
               ] as const
             ).map((item) => (
               <button
@@ -160,7 +163,7 @@ export function AdminInquiriesView({
         <div className="rounded-2xl border border-[#E5E1D8] bg-white shadow-[0_1px_2px_rgba(23,61,53,0.04)] xl:col-span-5 dark:border-[#223A34] dark:bg-[#132420]">
           <div className="border-b border-[#E5E1D8] px-5 py-4 dark:border-[#223A34]">
             <h2 className="font-display text-sm font-semibold text-[#1E2421] dark:text-[#F4F2EC]">
-              Assigned Client Queue ({filteredInquiries.length})
+              {t('admin.inquiries.queueTitle', { count: filteredInquiries.length })}
             </h2>
           </div>
 
@@ -168,8 +171,8 @@ export function AdminInquiriesView({
             <div className="p-6">
               <EmptyState
                 pennyMood="celebrating"
-                title="No inquiries in this view"
-                description="When assigned clients submit questions through Contact My Tax Team, they will appear here."
+                title={t('admin.inquiries.emptyQueueTitle')}
+                description={t('admin.inquiries.emptyQueueDesc')}
               />
             </div>
           ) : (
@@ -195,7 +198,7 @@ export function AdminInquiriesView({
                         <StatusLabel status={inq.status} />
                       </div>
                       <p className="mt-1 text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                        {client?.full_name ?? 'Assigned Client'} · {formatShortDate(inq.created_at)}
+                        {client?.full_name ?? t('admin.inquiries.fallbackClient')} · {formatDate(inq.created_at)}
                       </p>
                       <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#6B7671] dark:text-[#9AB0A6]">
                         {inq.message}
@@ -213,8 +216,8 @@ export function AdminInquiriesView({
           {!activeInquiry ? (
             <EmptyState
               pennyMood="helpful"
-              title="Select an inquiry to review"
-              description="Choose a client inquiry from the list on the left to read the full message and send a reply."
+              title={t('admin.inquiries.emptyDetailTitle')}
+              description={t('admin.inquiries.emptyDetailDesc')}
             />
           ) : (
             <div className="space-y-5">
@@ -224,11 +227,13 @@ export function AdminInquiriesView({
                     {activeInquiry.subject}
                   </h2>
                   <p className="mt-0.5 text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                    From: {clientMap.get(activeInquiry.client_id)?.full_name ?? 'Assigned Client'}
-                    {clientMap.get(activeInquiry.client_id)?.province
-                      ? ` (${clientMap.get(activeInquiry.client_id)?.province})`
-                      : ''}{' '}
-                    · Sent {formatShortDate(activeInquiry.created_at)}
+                    {t('admin.inquiries.fromLabel', {
+                      name: clientMap.get(activeInquiry.client_id)?.full_name ?? t('admin.inquiries.fallbackClient'),
+                      province: clientMap.get(activeInquiry.client_id)?.province
+                        ? ` (${clientMap.get(activeInquiry.client_id)?.province})`
+                        : '',
+                      date: formatDate(activeInquiry.created_at),
+                    })}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
@@ -240,7 +245,7 @@ export function AdminInquiriesView({
               {/* Full Client Message */}
               <div className="rounded-xl border border-[#E5E1D8] bg-[#FAF8F4] p-4 dark:border-[#223A34] dark:bg-[#0D1916]">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-[#56615C] dark:text-[#A5B9A5]">
-                  Client Message
+                  {t('admin.inquiries.clientMessage')}
                 </p>
                 <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[#1E2421] dark:text-[#F4F2EC]">
                   {activeInquiry.message}
@@ -252,10 +257,10 @@ export function AdminInquiriesView({
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#173D35] dark:text-[#D9B66F]">
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      Last Saved Reply
+                      {t('admin.inquiries.lastSavedReply')}
                     </span>
                     <span className="text-[11px] text-[#56615C] dark:text-[#A5B9A5]">
-                      {formatShortDate(activeInquiry.responded_at)}
+                      {formatDate(activeInquiry.responded_at)}
                     </span>
                   </div>
                   <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-[#1E2421] dark:text-[#E5ECE6]">
@@ -270,7 +275,7 @@ export function AdminInquiriesView({
                   htmlFor="admin-inquiry-reply"
                   className="block text-xs font-medium text-[#1E2421] dark:text-[#D5DDD5]"
                 >
-                  Tax Administrator Reply
+                  {t('admin.inquiries.replyLabel')}
                 </label>
                 <textarea
                   id="admin-inquiry-reply"
@@ -279,7 +284,7 @@ export function AdminInquiriesView({
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
                   disabled={savingAction !== null}
-                  placeholder="Write your reply to the client (avoid including sensitive financial figures in email notifications)..."
+                  placeholder={t('admin.inquiries.replyPlaceholder')}
                   className="w-full resize-y rounded-xl border border-[#D8D3C6] bg-[#FAF8F4] px-3.5 py-2.5 text-sm leading-relaxed text-[#1E2421] outline-none placeholder:text-[#8E9792] focus:border-[#173D35] focus:bg-white disabled:opacity-60 dark:border-[#2B473F] dark:bg-[#0D1916] dark:text-[#F4F2EC] dark:focus:border-[#D9B66F]"
                 />
               </div>
@@ -306,7 +311,7 @@ export function AdminInquiriesView({
                   ) : (
                     <XCircle className="h-3.5 w-3.5" />
                   )}
-                  Close
+                  {t('admin.inquiries.closeBtn')}
                 </button>
                 <button
                   type="button"
@@ -319,7 +324,7 @@ export function AdminInquiriesView({
                   ) : (
                     <Send className="h-3.5 w-3.5" />
                   )}
-                  {savingAction === 'answered' ? 'Sending...' : 'Send Reply'}
+                  {savingAction === 'answered' ? t('admin.inquiries.sendingBtn') : t('admin.inquiries.sendReplyBtn')}
                 </button>
               </div>
             </div>

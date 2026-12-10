@@ -111,7 +111,7 @@ export function TaxAssistantView({
   onConsumePrefillPrompt,
   onSendMessage,
 }: TaxAssistantViewProps) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -119,6 +119,25 @@ export function TaxAssistantView({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const hasMountedRef = useRef(false);
   const consumedPromptRef = useRef<string | null>(null);
+
+  const quickActions = [
+    {
+      label: t('assistantPage.quickActions.spend'),
+      prompt: t('assistantPage.quickActions.spendPrompt'),
+    },
+    {
+      label: t('assistantPage.quickActions.income'),
+      prompt: t('assistantPage.quickActions.incomePrompt'),
+    },
+    {
+      label: t('assistantPage.quickActions.deductions'),
+      prompt: t('assistantPage.quickActions.deductionsPrompt'),
+    },
+    {
+      label: t('assistantPage.quickActions.filing'),
+      prompt: t('assistantPage.quickActions.filingPrompt'),
+    },
+  ];
 
   useEffect(() => {
     const container = messagesContainerRef.current;
@@ -139,7 +158,7 @@ export function TaxAssistantView({
     try {
       await onSendMessage(text);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Unable to get a response from Penny right now.');
+      setErrorMsg(err instanceof Error ? err.message : t('assistantPage.toasts.errorResponse'));
     } finally {
       setSending(false);
     }
@@ -174,10 +193,10 @@ export function TaxAssistantView({
           <div className="flex h-full flex-col items-center justify-center text-center">
             <PennyMascot mood="happy" size="lg" />
             <h2 className="mt-4 font-display text-base font-semibold text-[#173D35] dark:text-[#F4F2EC]">
-              Hi, I&apos;m Penny! How can I help today?
+              {t('assistantPage.greeting')}
             </h2>
             <p className="mt-1.5 max-w-md text-sm text-[#56615C] dark:text-[#A5B9A5]">
-              Ask me about T4 slips, deductible business expense categories, uploading documents, or your current PennyWise Pro summary.
+              {t('assistantPage.greetingSubtitle')}
             </p>
           </div>
         ) : (
@@ -219,7 +238,7 @@ export function TaxAssistantView({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 rounded-md border border-[#E2DDD2] bg-white px-2 py-0.5 text-[11px] font-medium text-[#173D35] transition-colors hover:border-[#173D35]/40 hover:bg-[#F3F0E8] dark:border-[#253E37] dark:bg-[#132420] dark:text-[#D9B66F] dark:hover:border-[#D9B66F]/40 dark:hover:bg-[#1A312B]"
                       >
-                        <span>{ref.title}</span>
+                        <span>{(i18n.language.startsWith('fr') && ref.titleFr) ? ref.titleFr : ref.title}</span>
                         <ExternalLink className="h-2.5 w-2.5 shrink-0 opacity-75" />
                       </a>
                     ))}
@@ -235,7 +254,7 @@ export function TaxAssistantView({
             <PennyMascot mood="thinking" size="xs" />
             <span className="inline-flex items-center gap-1.5">
               <Loader2 className="h-3.5 w-3.5 animate-spin text-[#173D35] dark:text-[#D9B66F]" />
-              Penny is thinking through your question...
+              {t('assistantPage.thinking')}
             </span>
           </div>
         )}
@@ -245,7 +264,7 @@ export function TaxAssistantView({
       <div className="shrink-0 border-t border-[#EFECE3] bg-white dark:border-[#1E352F] dark:bg-[#132420]">
         <div className="px-4 pt-3 pb-2.5 sm:px-5">
           <div className="flex flex-wrap gap-2">
-            {QUICK_ACTIONS.map((action) => (
+            {quickActions.map((action) => (
               <button
                 key={action.label}
                 type="button"
@@ -280,7 +299,7 @@ export function TaxAssistantView({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={sending}
-              placeholder="Ask Penny about CRA rules, receipts, categories, or your summary..."
+              placeholder={t('assistantPage.inputPlaceholder')}
               className="flex-1 rounded-xl border border-[#DDD8CE] bg-white px-3.5 py-2.5 text-sm text-[#1E2421] placeholder:text-[#8E9792] focus:border-[#173D35] focus:outline-none dark:border-[#29443C] dark:bg-[#0E1C18] dark:text-[#F4F2EC]"
             />
             <button
@@ -289,12 +308,12 @@ export function TaxAssistantView({
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#173D35] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1F5146] disabled:opacity-50 dark:bg-[#2A6B5C] dark:hover:bg-[#34806E] whitespace-nowrap"
             >
               <Send className="h-4 w-4" />
-              Ask Penny
+              {t('assistantPage.askButton')}
             </button>
           </form>
 
           <p className="mt-2 text-center text-[11px] text-[#7B8681] dark:text-[#8DA198]">
-            Penny gives general information, not tax advice.
+            {t('assistantPage.disclaimer')}
           </p>
         </div>
       </div>

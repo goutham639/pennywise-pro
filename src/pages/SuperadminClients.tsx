@@ -12,9 +12,10 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../components/shared/PageHeader';
 import type { AssignmentHistoryRecord, UserProfile } from '../types';
-import { formatDisplayName, formatShortDate } from '../utils/finance';
+import { formatDate, formatDisplayName } from '../utils/finance';
 
 export type SuperadminTab = 'clients' | 'admins';
 
@@ -31,6 +32,7 @@ export function SuperadminClients({
   onAssignClient,
   onSetUserRole,
 }: SuperadminClientsProps) {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<SuperadminTab>('clients');
   const [clientSearch, setClientSearch] = useState('');
   const [unassignedOnly, setUnassignedOnly] = useState(false);
@@ -150,15 +152,15 @@ export function SuperadminClients({
   }, [assignmentHistory, selectedClientId]);
 
   const resolveAdminLabel = (adminId: string | null): string => {
-    if (!adminId) return 'Unassigned';
+    if (!adminId) return t('superadmin.drawer.unassigned');
     const match = profileById.get(adminId);
-    if (!match) return 'Unknown admin';
+    if (!match) return t('superadmin.drawer.unknownAdmin');
     return formatDisplayName(match.full_name, match.email);
   };
 
   const resolveActorLabel = (actorId: string): string => {
     const match = profileById.get(actorId);
-    if (!match) return 'Superadmin';
+    if (!match) return t('superadmin.drawer.superadminActor');
     return formatDisplayName(match.full_name, match.email);
   };
 
@@ -169,7 +171,7 @@ export function SuperadminClients({
     try {
       await onAssignClient(client.id, nextAdminId);
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Failed to assign client.');
+      setErrorMessage(err instanceof Error ? err.message : t('superadmin.error.assignFailed'));
     } finally {
       setAssigningClientId(null);
     }
@@ -184,7 +186,7 @@ export function SuperadminClients({
         setSelectedClientId(null);
       }
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Failed to update user role.');
+      setErrorMessage(err instanceof Error ? err.message : t('superadmin.error.roleFailed'));
     } finally {
       setUpdatingRoleUserId(null);
     }
@@ -192,7 +194,7 @@ export function SuperadminClients({
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Clients" />
+      <PageHeader title={t('superadmin.title')} />
 
       {/* Inline Error Banner */}
       {errorMessage && (
@@ -207,7 +209,7 @@ export function SuperadminClients({
           <button
             type="button"
             onClick={() => setErrorMessage(null)}
-            aria-label="Dismiss error"
+            aria-label={t('superadmin.error.dismissAria')}
             className="rounded-lg p-1 opacity-80 hover:opacity-100"
           >
             <X className="h-4 w-4" />
@@ -218,7 +220,7 @@ export function SuperadminClients({
       {/* Two-Tab Switcher: Clients & Admins */}
       <div
         role="tablist"
-        aria-label="Superadmin directory sections"
+        aria-label={t('superadmin.tabs.ariaLabel')}
         className="inline-flex items-center gap-1 rounded-xl border border-[#E5E1D8] bg-white p-1 dark:border-[#223A34] dark:bg-[#132420]"
       >
         <button
@@ -233,7 +235,7 @@ export function SuperadminClients({
           }`}
         >
           <Users className="h-3.5 w-3.5" />
-          <span>Clients</span>
+          <span>{t('superadmin.tabs.clients')}</span>
           <span className="tabular-nums text-[11px] tabular-nums opacity-80">({clients.length})</span>
         </button>
 
@@ -249,7 +251,7 @@ export function SuperadminClients({
           }`}
         >
           <ShieldCheck className="h-3.5 w-3.5" />
-          <span>Admins</span>
+          <span>{t('superadmin.tabs.admins')}</span>
           <span className="tabular-nums text-[11px] tabular-nums opacity-80">({admins.length})</span>
         </button>
       </div>
@@ -264,15 +266,15 @@ export function SuperadminClients({
                 type="text"
                 value={clientSearch}
                 onChange={(e) => setClientSearch(e.target.value)}
-                placeholder="Search by name, email, province, or admin..."
-                aria-label="Search clients"
+                placeholder={t('superadmin.clientsTab.searchPlaceholder')}
+                aria-label={t('superadmin.clientsTab.searchAria')}
                 className="w-full rounded-xl border border-[#DDD8CE] bg-[#FAF8F4] py-2 pl-9 pr-8 text-sm text-[#1E2421] placeholder:text-[#73827B] focus:border-[#173D35] focus:bg-white focus:outline-none dark:border-[#29443C] dark:bg-[#0E1C18] dark:text-white dark:placeholder:text-[#7D9489] dark:focus:border-[#D9B66F]"
               />
               {clientSearch && (
                 <button
                   type="button"
                   onClick={() => setClientSearch('')}
-                  aria-label="Clear search"
+                  aria-label={t('superadmin.clientsTab.clearSearchAria')}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#73827B] hover:text-[#1E2421] dark:text-[#86A092] dark:hover:text-white"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -287,7 +289,7 @@ export function SuperadminClients({
                 onChange={(e) => setUnassignedOnly(e.target.checked)}
                 className="h-3.5 w-3.5 rounded border-[#C7C1B5] accent-[#173D35] dark:accent-[#D9B66F]"
               />
-              <span>Unassigned only</span>
+              <span>{t('superadmin.clientsTab.unassignedOnly')}</span>
               <span className="tabular-nums text-[11px] tabular-nums text-[#6B7671] dark:text-[#86A092]">
                 ({unassignedCount})
               </span>
@@ -299,8 +301,8 @@ export function SuperadminClients({
             <div className="px-6 py-14 text-center">
               <p className="text-sm font-medium text-[#1E2421] dark:text-[#F4F2EC]">
                 {clients.length === 0
-                  ? 'No client accounts found.'
-                  : 'No clients match your current filter.'}
+                  ? t('superadmin.clientsTab.emptyNoClients')
+                  : t('superadmin.clientsTab.emptyNoFilterMatch')}
               </p>
               {(clientSearch || unassignedOnly) && (
                 <button
@@ -311,7 +313,7 @@ export function SuperadminClients({
                   }}
                   className="mt-3 text-xs font-medium text-[#173D35] underline underline-offset-4 hover:text-[#1F5146] dark:text-[#D9B66F]"
                 >
-                  Reset filters
+                  {t('superadmin.clientsTab.resetFilters')}
                 </button>
               )}
             </div>
@@ -320,11 +322,11 @@ export function SuperadminClients({
               <table className="w-full min-w-[720px] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-[#EFECE3] text-xs font-semibold text-[#56615C] dark:border-[#1E352F] dark:text-[#A5B9A5]">
-                    <th className="px-6 py-3.5">Name</th>
-                    <th className="px-4 py-3.5">Email</th>
-                    <th className="px-4 py-3.5">Province</th>
-                    <th className="px-4 py-3.5">Assigned Admin</th>
-                    <th className="px-6 py-3.5 text-right">Joined</th>
+                    <th className="px-6 py-3.5">{t('superadmin.clientsTab.colName')}</th>
+                    <th className="px-4 py-3.5">{t('superadmin.clientsTab.colEmail')}</th>
+                    <th className="px-4 py-3.5">{t('superadmin.clientsTab.colProvince')}</th>
+                    <th className="px-4 py-3.5">{t('superadmin.clientsTab.colAssignedAdmin')}</th>
+                    <th className="px-6 py-3.5 text-right">{t('superadmin.clientsTab.colJoined')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F2EFE8] dark:divide-[#1B312B]">
@@ -372,12 +374,14 @@ export function SuperadminClients({
                         >
                           <div className="flex items-center gap-2">
                             <select
-                              aria-label={`Assigned admin for ${formatDisplayName(client.full_name, client.email)}`}
+                              aria-label={t('superadmin.clientsTab.assignedAdminAria', {
+                                name: formatDisplayName(client.full_name, client.email),
+                              })}
                               value={selectValue}
                               disabled={isSaving || admins.length === 0}
                               title={
                                 admins.length === 0
-                                  ? 'Promote an admin in the Admins tab first'
+                                  ? t('superadmin.clientsTab.noAdminsTooltip')
                                   : undefined
                               }
                               onChange={(e) => void handleAssignChange(client, e.target.value)}
@@ -389,7 +393,7 @@ export function SuperadminClients({
                             >
                               {!hasValidAdmin && (
                                 <option value="" disabled>
-                                  Unassigned
+                                  {t('superadmin.clientsTab.unassignedOption')}
                                 </option>
                               )}
                               {admins.map((admin) => (
@@ -404,7 +408,7 @@ export function SuperadminClients({
                           </div>
                         </td>
                         <td className="px-6 py-3.5 text-right text-xs text-[#56615C] whitespace-nowrap dark:text-[#A5B9A5]">
-                          {formatShortDate(client.created_at)}
+                          {formatDate(client.created_at)}
                         </td>
                       </tr>
                     );
@@ -420,25 +424,25 @@ export function SuperadminClients({
           <section className="rounded-3xl border border-[#E5E1D8] bg-white shadow-xs dark:border-[#223A34] dark:bg-[#132420]">
             <div className="border-b border-[#EFECE3] px-6 py-4 dark:border-[#1E352F]">
               <h2 className="font-display text-base font-semibold text-[#173D35] dark:text-[#F4F2EC]">
-                Tax Administrators ({admins.length})
+                {t('superadmin.adminsTab.currentAdminsTitle', { count: admins.length })}
               </h2>
             </div>
 
             {admins.length === 0 ? (
               <p className="px-6 py-10 text-center text-sm text-[#56615C] dark:text-[#A5B9A5]">
-                No administrators yet. Promote a client below to create your first admin.
+                {t('superadmin.adminsTab.emptyCurrentAdmins')}
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                   <thead>
                     <tr className="border-b border-[#EFECE3] text-xs font-semibold text-[#56615C] dark:border-[#1E352F] dark:text-[#A5B9A5]">
-                      <th className="px-6 py-3.5">Name</th>
-                      <th className="px-4 py-3.5">Email</th>
-                      <th className="px-4 py-3.5">Province</th>
-                      <th className="px-4 py-3.5 text-right">Clients</th>
-                      <th className="px-4 py-3.5">Joined</th>
-                      <th className="px-6 py-3.5 text-right">Action</th>
+                      <th className="px-6 py-3.5">{t('superadmin.adminsTab.colName')}</th>
+                      <th className="px-4 py-3.5">{t('superadmin.adminsTab.colEmail')}</th>
+                      <th className="px-4 py-3.5">{t('superadmin.adminsTab.colProvince')}</th>
+                      <th className="px-4 py-3.5 text-right">{t('superadmin.adminsTab.colClients')}</th>
+                      <th className="px-4 py-3.5">{t('superadmin.adminsTab.colJoined')}</th>
+                      <th className="px-6 py-3.5 text-right">{t('superadmin.adminsTab.colAction')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F2EFE8] dark:divide-[#1B312B]">
@@ -461,7 +465,7 @@ export function SuperadminClients({
                             {assignedCount}
                           </td>
                           <td className="px-4 py-3.5 text-xs text-[#56615C] whitespace-nowrap dark:text-[#A5B9A5]">
-                            {formatShortDate(admin.created_at)}
+                            {formatDate(admin.created_at)}
                           </td>
                           <td className="px-6 py-3.5 text-right">
                             <button
@@ -475,7 +479,7 @@ export function SuperadminClients({
                               ) : (
                                 <UserMinus className="h-3.5 w-3.5" />
                               )}
-                              <span>Revert to client</span>
+                              <span>{t('superadmin.adminsTab.revertToClient')}</span>
                             </button>
                           </td>
                         </tr>
@@ -491,7 +495,7 @@ export function SuperadminClients({
           <section className="rounded-3xl border border-[#E5E1D8] bg-white shadow-xs dark:border-[#223A34] dark:bg-[#132420]">
             <div className="flex flex-col gap-3 border-b border-[#EFECE3] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-[#1E352F]">
               <h2 className="font-display text-base font-semibold text-[#173D35] dark:text-[#F4F2EC]">
-                Promote Client to Admin
+                {t('superadmin.adminsTab.promoteTitle')}
               </h2>
 
               <div className="relative w-full sm:max-w-xs">
@@ -500,15 +504,15 @@ export function SuperadminClients({
                   type="text"
                   value={adminTabSearch}
                   onChange={(e) => setAdminTabSearch(e.target.value)}
-                  placeholder="Search clients..."
-                  aria-label="Search clients to promote"
+                  placeholder={t('superadmin.adminsTab.promoteSearchPlaceholder')}
+                  aria-label={t('superadmin.adminsTab.promoteSearchAria')}
                   className="w-full rounded-xl border border-[#DDD8CE] bg-[#FAF8F4] py-1.5 pl-9 pr-8 text-xs text-[#1E2421] placeholder:text-[#73827B] focus:border-[#173D35] focus:bg-white focus:outline-none dark:border-[#29443C] dark:bg-[#0E1C18] dark:text-white dark:placeholder:text-[#7D9489] dark:focus:border-[#D9B66F]"
                 />
                 {adminTabSearch && (
                   <button
                     type="button"
                     onClick={() => setAdminTabSearch('')}
-                    aria-label="Clear search"
+                    aria-label={t('superadmin.clientsTab.clearSearchAria')}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#73827B] hover:text-[#1E2421] dark:text-[#86A092] dark:hover:text-white"
                   >
                     <X className="h-3.5 w-3.5" />
@@ -520,19 +524,19 @@ export function SuperadminClients({
             {filteredPromoteClients.length === 0 ? (
               <p className="px-6 py-10 text-center text-sm text-[#56615C] dark:text-[#A5B9A5]">
                 {clients.length === 0
-                  ? 'No client accounts available to promote.'
-                  : 'No clients match your search.'}
+                  ? t('superadmin.adminsTab.emptyNoClientsAvailable')
+                  : t('superadmin.adminsTab.emptyNoSearchMatch')}
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] border-collapse text-left text-sm">
                   <thead>
                     <tr className="border-b border-[#EFECE3] text-xs font-semibold text-[#56615C] dark:border-[#1E352F] dark:text-[#A5B9A5]">
-                      <th className="px-6 py-3.5">Name</th>
-                      <th className="px-4 py-3.5">Email</th>
-                      <th className="px-4 py-3.5">Province</th>
-                      <th className="px-4 py-3.5">Joined</th>
-                      <th className="px-6 py-3.5 text-right">Action</th>
+                      <th className="px-6 py-3.5">{t('superadmin.adminsTab.colName')}</th>
+                      <th className="px-4 py-3.5">{t('superadmin.adminsTab.colEmail')}</th>
+                      <th className="px-4 py-3.5">{t('superadmin.adminsTab.colProvince')}</th>
+                      <th className="px-4 py-3.5">{t('superadmin.adminsTab.colJoined')}</th>
+                      <th className="px-6 py-3.5 text-right">{t('superadmin.adminsTab.colAction')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F2EFE8] dark:divide-[#1B312B]">
@@ -551,7 +555,7 @@ export function SuperadminClients({
                             {client.province}
                           </td>
                           <td className="px-4 py-3.5 text-xs text-[#56615C] whitespace-nowrap dark:text-[#A5B9A5]">
-                            {formatShortDate(client.created_at)}
+                            {formatDate(client.created_at)}
                           </td>
                           <td className="px-6 py-3.5 text-right">
                             <button
@@ -565,7 +569,7 @@ export function SuperadminClients({
                               ) : (
                                 <UserPlus className="h-3.5 w-3.5" />
                               )}
-                              <span>Make admin</span>
+                              <span>{t('superadmin.adminsTab.makeAdmin')}</span>
                             </button>
                           </td>
                         </tr>
@@ -585,7 +589,9 @@ export function SuperadminClients({
           className="fixed inset-0 z-50 flex justify-end"
           role="dialog"
           aria-modal="true"
-          aria-label={`Assignment history for ${formatDisplayName(selectedClient.full_name, selectedClient.email)}`}
+          aria-label={t('superadmin.drawer.dialogAria', {
+            name: formatDisplayName(selectedClient.full_name, selectedClient.email),
+          })}
         >
           <div
             className="fixed inset-0 bg-[#0A1613]/45 backdrop-blur-[1px]"
@@ -602,16 +608,16 @@ export function SuperadminClients({
                   {selectedClient.email}
                 </p>
                 <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#56615C] dark:text-[#B3C1BA]">
-                  <span>Province: {selectedClient.province}</span>
+                  <span>{t('superadmin.drawer.provinceLabel', { province: selectedClient.province })}</span>
                   <span aria-hidden="true">·</span>
-                  <span>Joined {formatShortDate(selectedClient.created_at)}</span>
+                  <span>{t('superadmin.drawer.joinedLabel', { date: formatDate(selectedClient.created_at) })}</span>
                 </div>
                 <div className="mt-2 text-xs text-[#56615C] dark:text-[#B3C1BA]">
-                  Current admin:{' '}
+                  {t('superadmin.drawer.currentAdminLabel')}
                   <span className="font-medium text-[#1E2421] dark:text-[#F4F2EC]">
                     {selectedClient.assigned_admin_id && adminIds.has(selectedClient.assigned_admin_id)
                       ? resolveAdminLabel(selectedClient.assigned_admin_id)
-                      : 'Unassigned'}
+                      : t('superadmin.drawer.unassigned')}
                   </span>
                 </div>
               </div>
@@ -619,7 +625,7 @@ export function SuperadminClients({
               <button
                 type="button"
                 onClick={() => setSelectedClientId(null)}
-                aria-label="Close panel"
+                aria-label={t('superadmin.drawer.closeAria')}
                 className="rounded-lg p-1.5 text-[#56615C] transition-colors hover:bg-[#F7F5EF] hover:text-[#173D35] dark:text-[#A5B9A5] dark:hover:bg-[#192F2A] dark:hover:text-white"
               >
                 <X className="h-4 w-4" />
@@ -631,13 +637,13 @@ export function SuperadminClients({
               <div className="mb-4 flex items-center gap-2">
                 <History className="h-4 w-4 text-[#173D35] dark:text-[#D9B66F]" />
                 <h3 className="font-display text-sm font-semibold text-[#173D35] dark:text-[#F4F2EC]">
-                  Assignment History ({selectedClientHistory.length})
+                  {t('superadmin.drawer.historyTitle', { count: selectedClientHistory.length })}
                 </h3>
               </div>
 
               {selectedClientHistory.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-[#DDD8CE] bg-[#FAF8F4] px-4 py-8 text-center text-xs text-[#56615C] dark:border-[#29443C] dark:bg-[#0E1C18] dark:text-[#A5B9A5]">
-                  No assignment changes recorded for this client yet.
+                  {t('superadmin.drawer.emptyHistory')}
                 </div>
               ) : (
                 <ol className="space-y-3">
@@ -669,8 +675,8 @@ export function SuperadminClients({
                       </div>
 
                       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                        <span>Changed by {resolveActorLabel(entry.changed_by)}</span>
-                        <span className="whitespace-nowrap">{formatShortDate(entry.changed_at)}</span>
+                        <span>{t('superadmin.drawer.changedBy', { actor: resolveActorLabel(entry.changed_by) })}</span>
+                        <span className="whitespace-nowrap">{formatDate(entry.changed_at)}</span>
                       </div>
                     </li>
                   ))}

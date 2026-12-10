@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AlertCircle,
   AlertTriangle,
@@ -76,102 +77,104 @@ export function StatusLabel({
     | 'closed';
   label?: string;
 }) {
+  const { t } = useTranslation();
+
   const map: Record<
     string,
     { label: string; colorClass: string; Icon: React.ComponentType<{ className?: string }> }
   > = {
     Uploaded: {
-      label: 'Uploaded',
+      label: t('shell.status.uploaded'),
       colorClass: 'text-[#56615C] dark:text-[#A5B9A5]',
       Icon: Clock,
     },
     Processing: {
-      label: 'Processing',
+      label: t('shell.status.processing'),
       colorClass: 'text-[#173D35] dark:text-[#A5B9A5]',
       Icon: Loader2,
     },
     'Review Required': {
-      label: 'Ready for Confirmation',
+      label: t('shell.status.reviewRequired'),
       colorClass: 'text-[#A06218] dark:text-[#D9B66F]',
       Icon: AlertTriangle,
     },
     'Client Confirmed': {
-      label: 'Client Confirmed',
+      label: t('shell.status.clientConfirmed'),
       colorClass: 'text-[#1E6B52] dark:text-[#7CD4B2]',
       Icon: CheckCircle2,
     },
     Confirmed: {
-      label: 'Confirmed',
+      label: t('shell.status.confirmed'),
       colorClass: 'text-[#1E6B52] dark:text-[#7CD4B2]',
       Icon: CheckCircle2,
     },
     Failed: {
-      label: 'Failed',
+      label: t('shell.status.failed'),
       colorClass: 'text-[#B5413B] dark:text-[#F4A28C]',
       Icon: XCircle,
     },
     Pending: {
-      label: 'Pending',
+      label: t('shell.status.pending'),
       colorClass: 'text-[#A06218] dark:text-[#D9B66F]',
       Icon: Clock,
     },
     Rescheduled: {
-      label: 'Rescheduled',
+      label: t('shell.status.rescheduled'),
       colorClass: 'text-[#285E6B] dark:text-[#89CBD9]',
       Icon: Clock,
     },
     Cancelled: {
-      label: 'Cancelled',
+      label: t('shell.status.cancelled'),
       colorClass: 'text-[#6D7772] dark:text-[#84948E]',
       Icon: XCircle,
     },
     Past: {
-      label: 'Past',
+      label: t('shell.status.past'),
       colorClass: 'text-[#6D7772] dark:text-[#84948E]',
       Icon: Clock,
     },
     recorded: {
-      label: 'Recorded',
+      label: t('shell.status.recorded'),
       colorClass: 'text-[#56615C] dark:text-[#A5B9A5]',
       Icon: Clock,
     },
     verified: {
-      label: 'Verified',
+      label: t('shell.status.verified'),
       colorClass: 'text-[#1E6B52] dark:text-[#7CD4B2]',
       Icon: CheckCircle2,
     },
     sent: {
-      label: 'Email Sent',
+      label: t('shell.status.sent'),
       colorClass: 'text-[#1E6B52] dark:text-[#7CD4B2]',
       Icon: CheckCircle2,
     },
     not_configured: {
-      label: 'Email Not Configured',
+      label: t('shell.status.not_configured'),
       colorClass: 'text-[#A06218] dark:text-[#D9B66F]',
       Icon: AlertCircle,
     },
     failed: {
-      label: 'Email Failed',
+      label: t('shell.status.emailFailed'),
       colorClass: 'text-[#B5413B] dark:text-[#F4A28C]',
       Icon: XCircle,
     },
     skipped: {
-      label: 'Portal Only',
+      label: t('shell.status.skipped'),
       colorClass: 'text-[#56615C] dark:text-[#A5B9A5]',
       Icon: Info,
     },
     open: {
-      label: 'Open',
+      label: t('shell.status.open'),
       colorClass: 'text-[#A06218] dark:text-[#D9B66F]',
       Icon: Clock,
     },
     answered: {
-      label: 'Answered',
+      label: t('shell.status.answered'),
       colorClass: 'text-[#1E6B52] dark:text-[#7CD4B2]',
       Icon: CheckCircle2,
     },
     closed: {
-      label: 'Closed',
+      label: t('shell.status.closed'),
       colorClass: 'text-[#56615C] dark:text-[#A5B9A5]',
       Icon: XCircle,
     },
@@ -202,27 +205,29 @@ export function PaymentStatusLabel({
   status: 'unpaid' | 'partially_paid' | 'paid' | 'unknown';
   label?: string;
 }) {
+  const { t } = useTranslation();
+
   const map: Record<
     'unpaid' | 'partially_paid' | 'paid' | 'unknown',
     { label: string; colorClass: string; Icon: React.ComponentType<{ className?: string }> }
   > = {
     unpaid: {
-      label: 'Unpaid',
+      label: t('shell.paymentStatus.unpaid'),
       colorClass: 'text-[#B5413B] dark:text-[#F4A28C]',
       Icon: AlertCircle,
     },
     partially_paid: {
-      label: 'Partially Paid',
+      label: t('shell.paymentStatus.partially_paid'),
       colorClass: 'text-[#A06218] dark:text-[#D9B66F]',
       Icon: Clock,
     },
     paid: {
-      label: 'Paid',
+      label: t('shell.paymentStatus.paid'),
       colorClass: 'text-[#1E6B52] dark:text-[#7CD4B2]',
       Icon: CheckCircle2,
     },
     unknown: {
-      label: 'Payment Status Unknown',
+      label: t('shell.paymentStatus.unknown'),
       colorClass: 'text-[#56615C] dark:text-[#A5B9A5]',
       Icon: Info,
     },
@@ -243,8 +248,8 @@ export function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel,
+  cancelLabel,
   destructive = false,
   loading = false,
   onConfirm,
@@ -260,6 +265,10 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const { t } = useTranslation();
+  const effectiveConfirm = confirmLabel ?? t('shell.common.confirm');
+  const effectiveCancel = cancelLabel ?? t('shell.common.cancel');
+
   useEffect(() => {
     if (!open) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -296,7 +305,7 @@ export function ConfirmDialog({
             disabled={loading}
             className="rounded-xl border border-[#DDD8CE] px-4 py-2 text-sm font-medium text-[#323C37] transition-colors hover:bg-[#F7F5EF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173D35] disabled:opacity-50 dark:border-[#2A443D] dark:text-[#E5ECE8] dark:hover:bg-[#1A312B] whitespace-nowrap"
           >
-            {cancelLabel}
+            {effectiveCancel}
           </button>
           <button
             type="button"
@@ -309,7 +318,7 @@ export function ConfirmDialog({
             }`}
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {confirmLabel}
+            {effectiveConfirm}
           </button>
         </div>
       </div>
@@ -324,6 +333,8 @@ export function ToastContainer({
   toasts: ToastItem[];
   onDismiss: (id: string) => void;
 }) {
+  const { t } = useTranslation();
+
   if (toasts.length === 0) return null;
 
   return (
@@ -366,7 +377,7 @@ export function ToastContainer({
             <button
               type="button"
               onClick={() => onDismiss(toast.id)}
-              aria-label="Dismiss notification"
+              aria-label={t('shell.common.dismiss')}
               className="rounded-lg p-1 text-[#7B8681] hover:bg-[#F7F5EF] hover:text-[#1E2421] dark:hover:bg-[#1C332D] dark:hover:text-white"
             >
               <X className="h-3.5 w-3.5" />

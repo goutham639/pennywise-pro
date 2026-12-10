@@ -9,6 +9,8 @@ import {
   Loader2,
   ShieldCheck,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 import {
   DEDUCTION_CREDIT_CATEGORIES,
   EXPENSE_CATEGORIES,
@@ -27,7 +29,7 @@ import type {
   UserProfile,
 } from '../../types';
 import { extractBankStatementDetails } from '../../utils/bankStatementExtraction';
-import { formatCAD, formatFileSize, formatShortDate } from '../../utils/finance';
+import { formatDate, formatFileSize, formatMoney, translateCategory } from '../../utils/finance';
 import {
   extractInvoiceDetails,
   extractItemizedDetails,
@@ -41,16 +43,18 @@ import { EmptyState, StatusLabel } from '../shared/UiPrimitives';
 function formatStatementMoney(amount: number | null, currency?: string | null): string {
   if (amount === null || !Number.isFinite(amount)) return '—';
   const code = currency && /^[A-Z]{3}$/.test(currency.trim().toUpperCase()) ? currency.trim().toUpperCase() : 'CAD';
-  if (code === 'CAD') return formatCAD(amount);
+  if (code === 'CAD') return formatMoney(amount);
   try {
-    return new Intl.NumberFormat('en-CA', {
+    const lng = i18n.language || 'en';
+    const locale = lng.startsWith('fr') ? 'fr-CA' : 'en-CA';
+    return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: code,
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(amount);
   } catch {
-    return formatCAD(amount);
+    return formatMoney(amount);
   }
 }
 
@@ -103,6 +107,8 @@ export function AdminReviewsView({
   onVerifyBankStatement,
   onApproveExtraction,
 }: AdminReviewsViewProps) {
+  const { t } = useTranslation();
+
   const [statusFilter, setStatusFilter] = useState<'pending' | 'all' | 'confirmed'>(
     initialStatusFilter ?? 'pending',
   );
@@ -260,8 +266,6 @@ export function AdminReviewsView({
     setTaxBreakdown(itemized.taxBreakdown);
     setCurrency(itemized.currency ?? '');
     setPaymentStatus(inv.paymentStatus);
-    // Never default Actual Payment Date to invoice issue date or today's date.
-    // Only pre-populate if a real linked payment transaction was already recorded.
     setPaymentDate(isInvDoc && existingLinkedTx ? existingLinkedTx.transaction_date : '');
     setCreateTx(
       activeDoc.status === 'Confirmed'
@@ -285,22 +289,18 @@ export function AdminReviewsView({
     const parsedAmount = Number(amount);
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0 || !merchant.trim()) return;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date.trim())) {
-      setApproveError('Please enter a valid YYYY-MM-DD document date.');
+      setApproveError(t('adminReviews.form.invalidDateError'));
       return;
     }
 
     const trimmedPaymentDate = paymentDate.trim();
     if (isPaidInvoiceApproval) {
       if (!createTx) {
-        setApproveError(
-          'Recording or verifying a paid ledger transaction is required when approving an invoice as Paid in Full. Check the box below or change Payment Status to Unpaid or Unknown.',
-        );
+        setApproveError(t('adminReviews.form.paidTxRequiredError'));
         return;
       }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmedPaymentDate)) {
-        setApproveError(
-          'Please select the Actual Payment Date (YYYY-MM-DD) before approving a Paid in Full invoice. The invoice issue date is never used automatically.',
-        );
+        setApproveError(t('adminReviews.form.paidDateRequiredError'));
         return;
       }
     }
@@ -340,7 +340,7 @@ export function AdminReviewsView({
       setApproveError(
         err instanceof Error && err.message
           ? err.message
-          : 'Document approval failed in Supabase. No changes were marked confirmed.',
+          : t('adminReviews.form.genericApprovalError'),
       );
     } finally {
       setSaving(false);
@@ -359,7 +359,7 @@ export function AdminReviewsView({
       setApproveError(
         err instanceof Error && err.message
           ? err.message
-          : 'Unable to verify imported bank statement transactions.',
+          : t('adminReviews.statement.genericVerifyError'),
       );
     } finally {
       setSaving(false);
@@ -372,14 +372,14 @@ export function AdminReviewsView({
         <PageActionsSlot />
       </div>
       <PageHeader
-        title="Document Reviews"
+        title={t('adminReviews.title')}
         actions={
           <div className="flex items-center gap-1 rounded-xl border border-[#E5E1D8] bg-white p-1 dark:border-[#223A34] dark:bg-[#132420]">
             {(
               [
-                { id: 'pending', label: 'Awaiting Review' },
-                { id: 'confirmed', label: 'Confirmed' },
-                { id: 'all', label: 'All Documents' },
+                { id: 'pending', label: t('adminReviews.filters.pending') },
+                { id: 'confirmed', label: t('adminReviews.filters.confirmed') },
+                { id: 'all', label: t('adminReviews.filters.all') },
               ] as const
             ).map((item) => (
               <button
@@ -403,7 +403,7 @@ export function AdminReviewsView({
         <div className="rounded-2xl border border-[#E5E1D8] bg-white shadow-[0_1px_2px_rgba(23,61,53,0.04)] xl:col-span-5 dark:border-[#223A34] dark:bg-[#132420]">
           <div className="border-b border-[#E5E1D8] px-5 py-4 dark:border-[#223A34]">
             <h2 className="font-display text-sm font-semibold text-[#1E2421] dark:text-[#F4F2EC]">
-              Assigned Client Queue ({filteredDocs.length})
+              {t('adminReviews.queue.title', { count: filteredDocs.length })}
             </h2>
           </div>
 
@@ -411,8 +411,8 @@ export function AdminReviewsView({
             <div className="p-6">
               <EmptyState
                 pennyMood="celebrating"
-                title="No documents in this filter"
-                description="Switch tabs above to view confirmed or all assigned client documents."
+                title={t('adminReviews.queue.emptyTitle')}
+                description={t('adminReviews.queue.emptyDesc')}
               />
             </div>
           ) : (
@@ -436,8 +436,11 @@ export function AdminReviewsView({
                       <StatusLabel status={extractingId === doc.id ? 'Processing' : doc.status} />
                     </div>
                     <p className="mt-1 text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                      Client: {clientMap.get(doc.client_id)?.full_name ?? 'Assigned Client'} ·{' '}
-                      {formatFileSize(doc.file_size_bytes)} · {formatShortDate(doc.created_at)}
+                      {t('adminReviews.queue.clientMeta', {
+                        name: clientMap.get(doc.client_id)?.full_name ?? t('adminReviews.queue.fallbackClient'),
+                        size: formatFileSize(doc.file_size_bytes),
+                        date: formatDate(doc.created_at),
+                      })}
                     </p>
                   </button>
                 </li>
@@ -450,8 +453,8 @@ export function AdminReviewsView({
           {!activeDoc ? (
             <EmptyState
               pennyMood="helpful"
-              title="Select a document to review"
-              description="Choose a client document from the queue on the left to inspect AI suggestions and approve or correct the record."
+              title={t('adminReviews.detail.emptyTitle')}
+              description={t('adminReviews.detail.emptyDesc')}
             />
           ) : (
             <div className="space-y-5">
@@ -461,8 +464,10 @@ export function AdminReviewsView({
                     {activeDoc.file_name}
                   </h2>
                   <p className="mt-0.5 text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                    Client: {clientMap.get(activeDoc.client_id)?.full_name ?? 'Assigned Client'} · Type:{' '}
-                    {activeDoc.document_type.toUpperCase()}
+                    {t('adminReviews.detail.clientType', {
+                      name: clientMap.get(activeDoc.client_id)?.full_name ?? t('adminReviews.queue.fallbackClient'),
+                      type: activeDoc.document_type.toUpperCase(),
+                    })}
                   </p>
                 </div>
                 <StatusLabel status={extractingId === activeDoc.id ? 'Processing' : activeDoc.status} />
@@ -477,7 +482,7 @@ export function AdminReviewsView({
               {activeDoc.status === 'Uploaded' || activeDoc.status === 'Failed' ? (
                 <div className="rounded-xl border border-dashed border-[#D8D3C6] bg-[#FAF8F4]/70 p-6 text-center dark:border-[#2B473F] dark:bg-[#0D1916]/40">
                   <p className="text-sm font-medium text-[#1E2421] dark:text-[#F4F2EC]">
-                    AI extraction has not run for this document yet.
+                    {t('adminReviews.detail.notExtracted')}
                   </p>
                   <button
                     type="button"
@@ -497,14 +502,16 @@ export function AdminReviewsView({
                     ) : (
                       <Cpu className="h-4 w-4" />
                     )}
-                    Run Gemini Extraction
+                    {t('adminReviews.detail.runGemini')}
                   </button>
                 </div>
               ) : isStatement ? (
                 <div className="space-y-4">
                   {activeExt?.summary_note && (
                     <div className="rounded-xl border border-[#DCE5DC] bg-[#F4F8F4] p-3.5 text-xs leading-relaxed text-[#1E2421] dark:border-[#26423A] dark:bg-[#172B26] dark:text-[#E5ECE6]">
-                      <span className="font-semibold text-[#173D35] dark:text-[#D9B66F]">AI Summary: </span>
+                      <span className="font-semibold text-[#173D35] dark:text-[#D9B66F]">
+                        {t('adminReviews.detail.aiSummary')}{' '}
+                      </span>
                       {activeExt.summary_note}
                     </div>
                   )}
@@ -515,20 +522,22 @@ export function AdminReviewsView({
                       <div className="flex items-center gap-2">
                         <Landmark className="h-4 w-4 text-[#173D35] dark:text-[#D9B66F]" />
                         <h3 className="font-display text-xs font-semibold uppercase tracking-wide text-[#1E2421] dark:text-[#F4F2EC]">
-                          Statement Balance Summary
+                          {t('adminReviews.statement.summaryTitle')}
                         </h3>
                       </div>
                       {statementDetails?.reconciliationStatus === 'balanced' && (
                         <span className="inline-flex items-center gap-1 rounded-md bg-[#E7F4EC] px-2 py-0.5 text-[11px] font-medium text-[#1F6A4A] dark:bg-[#1A352A] dark:text-[#7AD4A6]">
                           <CheckCircle2 className="h-3 w-3" />
-                          Balances reconciled
+                          {t('adminReviews.statement.balanced')}
                         </span>
                       )}
                       {statementDetails?.reconciliationStatus === 'mismatch' &&
                         statementDetails.reconciliationDiff !== null && (
                           <span className="inline-flex items-center gap-1 rounded-md bg-[#FDF4E7] px-2 py-0.5 text-[11px] font-medium text-[#8A5A12] dark:bg-[#332714] dark:text-[#E8C178]">
                             <AlertTriangle className="h-3 w-3" />
-                            Diff: {formatStatementMoney(statementDetails.reconciliationDiff, statementDetails.metadata.currency)}
+                            {t('adminReviews.statement.diff', {
+                              amount: formatStatementMoney(statementDetails.reconciliationDiff, statementDetails.metadata.currency),
+                            })}
                           </span>
                         )}
                     </div>
@@ -545,7 +554,7 @@ export function AdminReviewsView({
                               ? `${statementDetails.metadata.account_name} (••${statementDetails.metadata.account_last4})`
                               : statementDetails.metadata.account_name
                             : statementDetails.metadata.account_last4
-                              ? `Account ••${statementDetails.metadata.account_last4}`
+                              ? t('adminReviews.statement.accountLabel', { last4: statementDetails.metadata.account_last4 })
                               : null,
                           statementDetails.metadata.period_start || statementDetails.metadata.period_end
                             ? `${statementDetails.metadata.period_start ?? '?'} to ${statementDetails.metadata.period_end ?? '?'}`
@@ -559,7 +568,7 @@ export function AdminReviewsView({
                     <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                       <div className="rounded-lg border border-[#E5E1D8] bg-white px-3 py-2.5 dark:border-[#223A34] dark:bg-[#132420]">
                         <p className="text-[11px] font-medium text-[#56615C] dark:text-[#A5B9A5]">
-                          Opening Balance
+                          {t('adminReviews.statement.openingBalance')}
                         </p>
                         <p className="mt-0.5 tabular-nums text-sm font-semibold tabular-nums text-[#1E2421] dark:text-[#F4F2EC]">
                           {formatStatementMoney(
@@ -570,7 +579,7 @@ export function AdminReviewsView({
                       </div>
                       <div className="rounded-lg border border-[#E5E1D8] bg-white px-3 py-2.5 dark:border-[#223A34] dark:bg-[#132420]">
                         <p className="text-[11px] font-medium text-[#56615C] dark:text-[#A5B9A5]">
-                          Total Deposits
+                          {t('adminReviews.statement.totalDeposits')}
                         </p>
                         <p className="mt-0.5 tabular-nums text-sm font-semibold tabular-nums text-[#1F6A4A] dark:text-[#7AD4A6]">
                           {formatStatementMoney(
@@ -586,7 +595,7 @@ export function AdminReviewsView({
                       </div>
                       <div className="rounded-lg border border-[#E5E1D8] bg-white px-3 py-2.5 dark:border-[#223A34] dark:bg-[#132420]">
                         <p className="text-[11px] font-medium text-[#56615C] dark:text-[#A5B9A5]">
-                          Total Withdrawals
+                          {t('adminReviews.statement.totalWithdrawals')}
                         </p>
                         <p className="mt-0.5 tabular-nums text-sm font-semibold tabular-nums text-[#1E2421] dark:text-[#F4F2EC]">
                           {formatStatementMoney(
@@ -602,7 +611,7 @@ export function AdminReviewsView({
                       </div>
                       <div className="rounded-lg border border-[#E5E1D8] bg-white px-3 py-2.5 dark:border-[#223A34] dark:bg-[#132420]">
                         <p className="text-[11px] font-medium text-[#56615C] dark:text-[#A5B9A5]">
-                          Closing Balance
+                          {t('adminReviews.statement.closingBalance')}
                         </p>
                         <p className="mt-0.5 tabular-nums text-sm font-semibold tabular-nums text-[#1E2421] dark:text-[#F4F2EC]">
                           {formatStatementMoney(
@@ -614,7 +623,7 @@ export function AdminReviewsView({
                     </div>
 
                     <p className="mt-2.5 text-[11px] text-[#56615C] dark:text-[#A5B9A5]">
-                      Opening and closing balances are shown for reconciliation only and are never recorded as ledger transactions.
+                      {t('adminReviews.statement.balanceNote')}
                     </p>
                   </div>
 
@@ -622,11 +631,14 @@ export function AdminReviewsView({
                   <div className="overflow-hidden rounded-xl border border-[#E5E1D8] dark:border-[#223A34]">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E1D8] bg-[#FAF8F4] px-4 py-3 dark:border-[#223A34] dark:bg-[#0D1916]">
                       <h3 className="font-display text-xs font-semibold uppercase tracking-wide text-[#1E2421] dark:text-[#F4F2EC]">
-                        Imported Statement Transactions ({statementRows.length})
+                        {t('adminReviews.statement.transactionsTitle', { count: statementRows.length })}
                       </h3>
                       {linkedStatementCount > 0 && (
                         <span className="tabular-nums text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                          {verifiedStatementCount} of {linkedStatementCount} verified
+                          {t('adminReviews.statement.verifiedProgress', {
+                            verified: verifiedStatementCount,
+                            total: linkedStatementCount,
+                          })}
                         </span>
                       )}
                     </div>
@@ -634,10 +646,10 @@ export function AdminReviewsView({
                     {statementRows.length === 0 ? (
                       <div className="p-6 text-center">
                         <p className="text-sm font-medium text-[#1E2421] dark:text-[#F4F2EC]">
-                          No imported bank statement transactions yet
+                          {t('adminReviews.statement.emptyTitle')}
                         </p>
                         <p className="mt-1 text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                          This bank statement has not had any lines imported into the client ledger yet. Wait for the client to review and import selected lines before verifying.
+                          {t('adminReviews.statement.emptyDesc')}
                         </p>
                       </div>
                     ) : (
@@ -646,12 +658,12 @@ export function AdminReviewsView({
                           <table className="w-full border-collapse text-left text-xs">
                             <thead>
                               <tr className="border-b border-[#E5E1D8] bg-[#F7F5EF]/70 text-[11px] font-semibold uppercase tracking-wide text-[#56615C] dark:border-[#223A34] dark:bg-[#10201C] dark:text-[#A5B9A5]">
-                                <th className="px-3 py-2.5 whitespace-nowrap">Date</th>
-                                <th className="px-3 py-2.5">Description</th>
-                                <th className="px-3 py-2.5 text-right whitespace-nowrap">Amount</th>
-                                <th className="px-3 py-2.5 whitespace-nowrap">Type</th>
-                                <th className="px-3 py-2.5">Category</th>
-                                <th className="px-3 py-2.5 text-right whitespace-nowrap">Status</th>
+                                <th className="px-3 py-2.5 whitespace-nowrap">{t('adminReviews.statement.colDate')}</th>
+                                <th className="px-3 py-2.5">{t('adminReviews.statement.colDesc')}</th>
+                                <th className="px-3 py-2.5 text-right whitespace-nowrap">{t('adminReviews.statement.colAmount')}</th>
+                                <th className="px-3 py-2.5 whitespace-nowrap">{t('adminReviews.statement.colType')}</th>
+                                <th className="px-3 py-2.5">{t('adminReviews.statement.colCategory')}</th>
+                                <th className="px-3 py-2.5 text-right whitespace-nowrap">{t('adminReviews.statement.colStatus')}</th>
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-[#EFECE4] bg-white dark:divide-[#1E332D] dark:bg-[#132420]">
@@ -678,7 +690,7 @@ export function AdminReviewsView({
                                     className="hover:bg-[#FAF8F4]/70 dark:hover:bg-[#192F2A]/40"
                                   >
                                     <td className="px-3 py-2.5 tabular-nums text-xs tabular-nums text-[#56615C] whitespace-nowrap dark:text-[#A5B9A5]">
-                                      {formatShortDate(displayDate)}
+                                      {formatDate(displayDate)}
                                     </td>
                                     <td className="px-3 py-2.5 text-[#1E2421] dark:text-[#F4F2EC]">
                                       <p className="font-medium leading-snug">
@@ -686,7 +698,7 @@ export function AdminReviewsView({
                                       </p>
                                       {displayMerchantNote && (
                                         <p className="mt-0.5 text-[11px] text-[#56615C] dark:text-[#A5B9A5]">
-                                          Ledger merchant: {displayMerchantNote}
+                                          {t('adminReviews.statement.ledgerMerchant', { merchant: displayMerchantNote })}
                                         </p>
                                       )}
                                     </td>
@@ -711,18 +723,18 @@ export function AdminReviewsView({
                                             : 'bg-[#F2EFE8] text-[#45504B] dark:bg-[#1E332D] dark:text-[#C5D1C8]'
                                         }`}
                                       >
-                                        {displayType === 'income' ? 'Income' : 'Expense'}
+                                        {displayType === 'income' ? t('adminReviews.statement.incomeType') : t('adminReviews.statement.expenseType')}
                                       </span>
                                     </td>
                                     <td className="px-3 py-2.5 text-[#3F4B45] dark:text-[#C9D5CC]">
-                                      {displayCategory}
+                                      {translateCategory(displayCategory, t)}
                                     </td>
                                     <td className="px-3 py-2.5 text-right whitespace-nowrap">
                                       {transaction ? (
                                         <StatusLabel status={transaction.status} />
                                       ) : (
                                         <span className="text-[11px] font-medium text-[#8C2D25] dark:text-[#F09A94]">
-                                          Unlinked
+                                          {t('adminReviews.statement.unlinked')}
                                         </span>
                                       )}
                                     </td>
@@ -733,21 +745,23 @@ export function AdminReviewsView({
                           </table>
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E1D8] bg-[#FAF8F4] px-4 py-2.5 text-xs text-[#56615C] dark:border-[#223A34] dark:bg-[#0D1916] dark:text-[#A5B9A5]">
-                          <span>Imported ledger totals (read-only)</span>
+                          <span>{t('adminReviews.statement.importedTotals')}</span>
                           <div className="flex flex-wrap items-center gap-4 tabular-nums tabular-nums">
                             <span className="text-[#1F6A4A] dark:text-[#7AD4A6]">
-                              Deposits:{' '}
-                              {formatStatementMoney(
-                                importedDepositsTotal,
-                                statementDetails?.metadata.currency,
-                              )}
+                              {t('adminReviews.statement.depositsTotal', {
+                                amount: formatStatementMoney(
+                                  importedDepositsTotal,
+                                  statementDetails?.metadata.currency,
+                                ),
+                              })}
                             </span>
                             <span className="text-[#1E2421] dark:text-[#F4F2EC]">
-                              Withdrawals:{' '}
-                              {formatStatementMoney(
-                                importedWithdrawalsTotal,
-                                statementDetails?.metadata.currency,
-                              )}
+                              {t('adminReviews.statement.withdrawalsTotal', {
+                                amount: formatStatementMoney(
+                                  importedWithdrawalsTotal,
+                                  statementDetails?.metadata.currency,
+                                ),
+                              })}
                             </span>
                           </div>
                         </div>
@@ -760,7 +774,7 @@ export function AdminReviewsView({
                       role="alert"
                       className="rounded-xl border border-[#DFB6B2] bg-[#FDF4F3] p-3 text-xs leading-relaxed text-[#8C2D25] dark:border-[#632E2B] dark:bg-[#2B1716] dark:text-[#F09A94]"
                     >
-                      <span className="font-semibold">Verification failed: </span>
+                      <span className="font-semibold">{t('adminReviews.statement.verificationFailedPrefix')} </span>
                       {approveError}
                     </div>
                   )}
@@ -770,14 +784,17 @@ export function AdminReviewsView({
                       <div className="inline-flex items-center gap-2 text-xs font-medium text-[#1F6A4A] dark:text-[#7AD4A6]">
                         <ShieldCheck className="h-4 w-4 shrink-0" />
                         <span>
-                          Statement Confirmed · {verifiedStatementCount} of {linkedStatementCount} imported transaction
-                          {linkedStatementCount === 1 ? '' : 's'} verified without amount changes.
+                          {t('adminReviews.statement.confirmedBadge', {
+                            verified: verifiedStatementCount,
+                            total: linkedStatementCount,
+                            plural: linkedStatementCount === 1 ? '' : 's',
+                          })}
                         </span>
                       </div>
                     ) : (
                       <>
                         <p className="text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                          Marks all linked imported transactions verified without altering amounts, marks the statement Confirmed, and records an audit log entry.
+                          {t('adminReviews.statement.pendingDesc')}
                         </p>
                         <button
                           type="button"
@@ -790,7 +807,7 @@ export function AdminReviewsView({
                           ) : (
                             <CheckCircle2 className="h-4 w-4" />
                           )}
-                          {saving ? 'Verifying...' : 'Verify all imported transactions'}
+                          {saving ? t('adminReviews.statement.verifyingBtn') : t('adminReviews.statement.verifyBtn')}
                         </button>
                       </>
                     )}
@@ -800,26 +817,30 @@ export function AdminReviewsView({
                 <form onSubmit={handleApprove} className="space-y-4">
                   {activeExt?.summary_note && (
                     <div className="rounded-xl border border-[#DCE5DC] bg-[#F4F8F4] p-3.5 text-xs leading-relaxed text-[#1E2421] dark:border-[#26423A] dark:bg-[#172B26] dark:text-[#E5ECE6]">
-                      <span className="font-semibold text-[#173D35] dark:text-[#D9B66F]">AI Summary: </span>
+                      <span className="font-semibold text-[#173D35] dark:text-[#D9B66F]">
+                        {t('adminReviews.detail.aiSummary')}{' '}
+                      </span>
                       {activeExt.summary_note}
                     </div>
                   )}
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-medium text-[#1E2421] dark:text-[#D5DDD5]">Type</label>
+                      <label className="block text-xs font-medium text-[#1E2421] dark:text-[#D5DDD5]">
+                        {t('adminReviews.form.type')}
+                      </label>
                       <select
                         value={type}
                         onChange={(e) => setType(e.target.value as TransactionType)}
                         className="mt-1 w-full rounded-xl border border-[#D8D3C6] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2421] outline-none focus:border-[#173D35] focus:bg-white dark:border-[#2B473F] dark:bg-[#0D1916] dark:text-[#F4F2EC]"
                       >
-                        <option value="expense">Expense</option>
-                        <option value="income">Income</option>
+                        <option value="expense">{t('adminReviews.form.typeExpense')}</option>
+                        <option value="income">{t('adminReviews.form.typeIncome')}</option>
                       </select>
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-[#1E2421] dark:text-[#D5DDD5]">
-                        {isInvoice ? 'Issue Date' : 'Date'}
+                        {isInvoice ? t('adminReviews.form.issueDate') : t('adminReviews.form.date')}
                       </label>
                       <input
                         type="date"
@@ -831,7 +852,7 @@ export function AdminReviewsView({
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-[#1E2421] dark:text-[#D5DDD5]">
-                        {isInvoice ? 'Vendor / Issuer' : 'Merchant / Employer'}
+                        {isInvoice ? t('adminReviews.form.vendorIssuer') : t('adminReviews.form.merchantEmployer')}
                       </label>
                       <input
                         type="text"
@@ -843,7 +864,7 @@ export function AdminReviewsView({
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-[#1E2421] dark:text-[#D5DDD5]">
-                        Amount (CAD)
+                        {t('adminReviews.form.amountCad')}
                       </label>
                       <input
                         type="number"
@@ -858,7 +879,7 @@ export function AdminReviewsView({
                     {isInvoice && (
                       <div>
                         <label className="block text-xs font-medium text-[#1E2421] dark:text-[#D5DDD5]">
-                          Payment Status
+                          {t('adminReviews.form.paymentStatus')}
                         </label>
                         <select
                           value={paymentStatus}
@@ -875,15 +896,17 @@ export function AdminReviewsView({
                           }}
                           className="mt-1 w-full rounded-xl border border-[#D8D3C6] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2421] outline-none focus:border-[#173D35] focus:bg-white disabled:opacity-60 dark:border-[#2B473F] dark:bg-[#0D1916] dark:text-[#F4F2EC]"
                         >
-                          <option value="unpaid">Unpaid (Balance Due)</option>
-                          <option value="partially_paid">Partially Paid</option>
-                          <option value="paid">Paid in Full</option>
-                          <option value="unknown">Unknown (Verify Later)</option>
+                          <option value="unpaid">{t('adminReviews.form.statusUnpaid')}</option>
+                          <option value="partially_paid">{t('adminReviews.form.statusPartiallyPaid')}</option>
+                          <option value="paid">{t('adminReviews.form.statusPaid')}</option>
+                          <option value="unknown">{t('adminReviews.form.statusUnknown')}</option>
                         </select>
                       </div>
                     )}
                     <div className={isInvoice ? '' : 'sm:col-span-2'}>
-                      <label className="block text-xs font-medium text-[#1E2421] dark:text-[#D5DDD5]">Category</label>
+                      <label className="block text-xs font-medium text-[#1E2421] dark:text-[#D5DDD5]">
+                        {t('adminReviews.form.category')}
+                      </label>
                       <select
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
@@ -892,22 +915,22 @@ export function AdminReviewsView({
                         {type === 'income' ? (
                           INCOME_CATEGORIES.map((c) => (
                             <option key={c} value={c}>
-                              {c}
+                              {translateCategory(c, t)}
                             </option>
                           ))
                         ) : (
                           <>
-                            <optgroup label="Expenses">
+                            <optgroup label={t('adminReviews.form.optgroupExpenses')}>
                               {EXPENSE_CATEGORIES.map((c) => (
                                 <option key={c} value={c}>
-                                  {c}
+                                  {translateCategory(c, t)}
                                 </option>
                               ))}
                             </optgroup>
-                            <optgroup label="Deductions & credits">
+                            <optgroup label={t('adminReviews.form.optgroupDeductions')}>
                               {DEDUCTION_CREDIT_CATEGORIES.map((c) => (
                                 <option key={c} value={c}>
-                                  {c}
+                                  {translateCategory(c, t)}
                                 </option>
                               ))}
                             </optgroup>
@@ -956,12 +979,12 @@ export function AdminReviewsView({
                             />
                             <span>
                               {hasLinkedTx
-                                ? 'Update and verify the 1 existing linked payment transaction for this paid invoice (no duplicate transactions created). '
-                                : 'Post 1 single verified paid transaction for the final grand total to the client’s confirmed ledger (line items are not counted as separate expenses). '}
+                                ? t('adminReviews.form.invoicePaidCheckboxLinked')
+                                : t('adminReviews.form.invoicePaidCheckboxNew')}{' '}
                               <span className="font-medium text-[#173D35] dark:text-[#D9B66F]">
-                                Required when approving an invoice as Paid in Full.
+                                {t('adminReviews.form.invoicePaidRequiredNote')}
                               </span>{' '}
-                              To approve without posting a full payment, change Payment Status above to <strong>Unpaid</strong> or <strong>Unknown</strong>.
+                              {t('adminReviews.form.invoicePaidSwitchNote')}
                             </span>
                           </label>
 
@@ -971,7 +994,8 @@ export function AdminReviewsView({
                                 htmlFor={`admin-actual-payment-date-${activeDoc.id}`}
                                 className="block text-xs font-medium text-[#1E2421] dark:text-[#D5DDD5]"
                               >
-                                Actual Payment Date <span className="text-[#B5413B] dark:text-[#F4A28C]">*</span>
+                                {t('adminReviews.form.actualPaymentDate')}{' '}
+                                <span className="text-[#B5413B] dark:text-[#F4A28C]">*</span>
                               </label>
                               <input
                                 id={`admin-actual-payment-date-${activeDoc.id}`}
@@ -982,14 +1006,14 @@ export function AdminReviewsView({
                                 className="mt-1 w-full rounded-xl border border-[#D8D3C6] bg-white px-3 py-2 tabular-nums text-sm text-[#1E2421] outline-none focus:border-[#173D35] sm:max-w-xs dark:border-[#2B473F] dark:bg-[#0D1916] dark:text-[#F4F2EC]"
                               />
                               <p className="mt-1 text-[11px] leading-relaxed text-[#56615C] dark:text-[#A5B9A5]">
-                                Required. Confirm the actual date payment was made — the invoice issue date is never used automatically.
+                                {t('adminReviews.form.actualPaymentDateHint')}
                               </p>
                             </div>
                           ) : (
                             <div className="flex items-start gap-2 rounded-lg border border-[#E6D7B7] bg-[#FDF7EC] px-3 py-2 text-[11px] leading-relaxed text-[#7F4D12] dark:border-[#4C3B1F] dark:bg-[#241D11] dark:text-[#E5C989]">
                               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                               <span>
-                                Recording or verifying the ledger transaction and providing an Actual Payment Date are required to approve an invoice as <strong>Paid in Full</strong>. Check the box above or switch Payment Status to <strong>Unpaid</strong> or <strong>Unknown</strong>.
+                                {t('adminReviews.form.invoicePaidMissingAlert')}
                               </span>
                             </div>
                           )}
@@ -999,18 +1023,17 @@ export function AdminReviewsView({
                           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                           <div>
                             <p className="font-semibold">
-                              Financial obligation only — no full paid ledger transaction will be posted
+                              {t('adminReviews.form.obligationTitle')}
                             </p>
                             <p className="mt-0.5 leading-relaxed opacity-95">
-                              Because this invoice is marked{' '}
-                              <strong>
-                                {paymentStatus === 'unpaid'
-                                  ? 'Unpaid'
-                                  : paymentStatus === 'partially_paid'
-                                    ? 'Partially Paid'
-                                    : 'Payment Status Unknown'}
-                              </strong>
-                              , approving marks the document Confirmed without creating or overwriting a full-amount paid transaction.
+                              {t('adminReviews.form.obligationDesc', {
+                                status:
+                                  paymentStatus === 'unpaid'
+                                    ? t('adminReviews.form.statusUnpaidLabel')
+                                    : paymentStatus === 'partially_paid'
+                                      ? t('adminReviews.form.statusPartiallyPaidLabel')
+                                      : t('adminReviews.form.statusUnknownLabel'),
+                              })}
                             </p>
                           </div>
                         </div>
@@ -1025,8 +1048,8 @@ export function AdminReviewsView({
                         />
                         <span>
                           {hasLinkedTx
-                            ? 'Update and verify the 1 existing linked transaction for this document’s grand total (no duplicate transactions created).'
-                            : 'Post 1 single verified transaction for the final grand total to the client’s confirmed ledger (line items are not counted as separate expenses).'}
+                            ? t('adminReviews.form.otherDocCheckboxLinked')
+                            : t('adminReviews.form.otherDocCheckboxNew')}
                         </span>
                       </label>
                     )
@@ -1037,7 +1060,7 @@ export function AdminReviewsView({
                       role="alert"
                       className="rounded-xl border border-[#DFB6B2] bg-[#FDF4F3] p-3 text-xs leading-relaxed text-[#8C2D25] dark:border-[#632E2B] dark:bg-[#2B1716] dark:text-[#F09A94]"
                     >
-                      <span className="font-semibold">Approval failed: </span>
+                      <span className="font-semibold">{t('adminReviews.form.approvalFailedPrefix')} </span>
                       {approveError}
                     </div>
                   )}
@@ -1050,10 +1073,10 @@ export function AdminReviewsView({
                     >
                       <CheckCircle2 className="h-4 w-4" />
                       {saving
-                        ? 'Saving...'
+                        ? t('adminReviews.form.savingBtn')
                         : activeDoc.status === 'Confirmed'
-                          ? 'Save Admin Corrections'
-                          : 'Approve & Mark Confirmed'}
+                          ? t('adminReviews.form.saveCorrectionsBtn')
+                          : t('adminReviews.form.approveConfirmBtn')}
                     </button>
                   </div>
                 </form>

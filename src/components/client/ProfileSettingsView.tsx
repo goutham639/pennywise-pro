@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Bell, Check, Mail, Save } from 'lucide-react';
 import { CANADIAN_PROVINCES } from '../../data/craReferences';
 import type {
@@ -35,6 +36,7 @@ export function ProfileSettingsView({
   onMarkNotificationRead,
   onTriggerPasswordReset,
 }: ProfileSettingsViewProps) {
+  const { t } = useTranslation();
   const [fullName, setFullName] = useState(profile.full_name);
   const [phone, setPhone] = useState(profile.phone ?? '');
   const [province, setProvince] = useState<CanadianProvince>(profile.province);
@@ -75,8 +77,12 @@ export function ProfileSettingsView({
         <PennyNote
           mood="concerned"
           tone="warm"
-          title={`You have ${unreadMissingDocs} document request${unreadMissingDocs === 1 ? '' : 's'} awaiting attention.`}
-          message="Check the notification details below and upload the requested files in your Document Vault."
+          title={
+            unreadMissingDocs === 1
+              ? t('account.profile.docRequestsAlert.one')
+              : t('account.profile.docRequestsAlert.other', { count: unreadMissingDocs })
+          }
+          message={t('account.profile.docRequestsAlert.message')}
         />
       )}
 
@@ -86,12 +92,14 @@ export function ProfileSettingsView({
           className="rounded-3xl border border-[#E5E1D8] bg-white p-6 shadow-xs xl:col-span-6 dark:border-[#223A34] dark:bg-[#132420]"
         >
           <h2 className="font-display text-base font-semibold text-[#173D35] dark:text-[#F4F2EC]">
-            Personal Details
+            {t('account.profile.personalDetails')}
           </h2>
 
           <div className="mt-5 space-y-4">
             <div>
-              <label className="block text-xs font-medium text-[#3C4641] dark:text-[#C5D2CB]">Email Address</label>
+              <label className="block text-xs font-medium text-[#3C4641] dark:text-[#C5D2CB]">
+                {t('account.profile.emailAddress')}
+              </label>
               <input
                 type="email"
                 disabled
@@ -101,7 +109,9 @@ export function ProfileSettingsView({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#3C4641] dark:text-[#C5D2CB]">Full Name</label>
+              <label className="block text-xs font-medium text-[#3C4641] dark:text-[#C5D2CB]">
+                {t('account.profile.fullName')}
+              </label>
               <input
                 type="text"
                 required
@@ -113,19 +123,21 @@ export function ProfileSettingsView({
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium text-[#3C4641] dark:text-[#C5D2CB]">Phone</label>
+                <label className="block text-xs font-medium text-[#3C4641] dark:text-[#C5D2CB]">
+                  {t('account.profile.phone')}
+                </label>
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="416-555-0148"
+                  placeholder={t('account.profile.phonePlaceholder')}
                   className="mt-1 w-full rounded-xl border border-[#DDD8CE] bg-white px-3 py-2 tabular-nums text-sm text-[#1E2421] focus:border-[#173D35] focus:outline-none dark:border-[#29443C] dark:bg-[#0E1C18] dark:text-white"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-[#3C4641] dark:text-[#C5D2CB]">
-                  Province / Territory
+                  {t('account.profile.provinceTerritory')}
                 </label>
                 <select
                   value={province}
@@ -144,7 +156,7 @@ export function ProfileSettingsView({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className="block text-xs font-medium text-[#3C4641] dark:text-[#C5D2CB]">
-                  Preferred Tax Year
+                  {t('account.profile.preferredTaxYear')}
                 </label>
                 <select
                   value={taxYear}
@@ -160,16 +172,18 @@ export function ProfileSettingsView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#3C4641] dark:text-[#C5D2CB]">Account Role</label>
+                <label className="block text-xs font-medium text-[#3C4641] dark:text-[#C5D2CB]">
+                  {t('account.profile.accountRole')}
+                </label>
                 <input
                   type="text"
                   disabled
                   value={
                     profile.role === 'superadmin'
-                      ? 'Super Administrator'
+                      ? t('account.profile.roles.superadmin')
                       : profile.role === 'admin'
-                        ? 'Tax Administrator (DB Assigned)'
-                        : 'Tax Client'
+                        ? t('account.profile.roles.admin')
+                        : t('account.profile.roles.client')
                   }
                   className="mt-1 w-full rounded-xl border border-[#EAE6DD] bg-[#FAF8F4] px-3 py-2 text-sm text-[#6B7671] dark:border-[#1E352F] dark:bg-[#0E1C18] dark:text-[#9AA9A2]"
                 />
@@ -183,7 +197,9 @@ export function ProfileSettingsView({
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-[#56615C] hover:text-[#173D35] dark:text-[#A5B9A5] dark:hover:text-white"
               >
                 <Mail className="h-3.5 w-3.5" />
-                {mode === 'live' ? 'Send Password Reset Email' : 'Password Reset (Live Mode Only)'}
+                {mode === 'live'
+                  ? t('account.profile.sendPasswordResetEmail')
+                  : t('account.profile.passwordResetDemoNote')}
               </button>
 
               <button
@@ -192,7 +208,7 @@ export function ProfileSettingsView({
                 className="inline-flex items-center gap-2 rounded-xl bg-[#173D35] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5146] disabled:opacity-60 dark:bg-[#2A6B5C] dark:hover:bg-[#34806E]"
               >
                 <Save className="h-3.5 w-3.5" />
-                {saving ? 'Saving...' : 'Save Changes'}
+                {saving ? t('account.profile.saving') : t('account.profile.saveChanges')}
               </button>
             </div>
           </div>
@@ -202,26 +218,26 @@ export function ProfileSettingsView({
           {profile.role === 'client' && (
             <div className="rounded-3xl border border-[#E5E1D8] bg-white p-6 shadow-xs dark:border-[#223A34] dark:bg-[#132420]">
               <h2 className="font-display text-base font-semibold text-[#173D35] dark:text-[#F4F2EC]">
-                Assigned Tax Administrator
+                {t('account.profile.assignedAdvisorTitle')}
               </h2>
               {assignedAdmin ? (
                 <dl className="mt-4 space-y-2.5 text-sm">
                   <div className="flex justify-between">
-                    <dt className="text-[#56615C] dark:text-[#A5B9A5]">Advisor</dt>
+                    <dt className="text-[#56615C] dark:text-[#A5B9A5]">{t('account.profile.advisor')}</dt>
                     <dd className="font-medium text-[#1E2421] dark:text-[#F4F2EC]">{assignedAdmin.full_name}</dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-[#56615C] dark:text-[#A5B9A5]">Email</dt>
+                    <dt className="text-[#56615C] dark:text-[#A5B9A5]">{t('account.profile.advisorEmail')}</dt>
                     <dd className="tabular-nums text-xs text-[#3C4641] dark:text-[#C5D2CB]">{assignedAdmin.email}</dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-[#56615C] dark:text-[#A5B9A5]">Province</dt>
+                    <dt className="text-[#56615C] dark:text-[#A5B9A5]">{t('account.profile.advisorProvince')}</dt>
                     <dd className="text-[#3C4641] dark:text-[#C5D2CB]">{assignedAdmin.province}</dd>
                   </div>
                 </dl>
               ) : (
                 <p className="mt-2 text-sm text-[#56615C] dark:text-[#A5B9A5]">
-                  No administrator has been linked to your account yet.
+                  {t('account.profile.noAdvisorLinked')}
                 </p>
               )}
             </div>
@@ -232,14 +248,14 @@ export function ProfileSettingsView({
               <div className="flex items-center gap-2">
                 <Bell className="h-4 w-4 text-[#173D35] dark:text-[#D9B66F]" />
                 <h2 className="font-display text-base font-semibold text-[#173D35] dark:text-[#F4F2EC]">
-                  Portal Notifications ({notifications.length})
+                  {t('account.profile.notificationsTitle', { count: notifications.length })}
                 </h2>
               </div>
             </div>
 
             {notifications.length === 0 ? (
               <p className="p-6 text-sm text-[#56615C] dark:text-[#A5B9A5]">
-                No notifications yet. Appointment updates and missing document requests will appear here.
+                {t('account.profile.noNotifications')}
               </p>
             ) : (
               <ul className="divide-y divide-[#F2EFE8] dark:divide-[#1B312B]">
@@ -270,7 +286,7 @@ export function ProfileSettingsView({
                           className="inline-flex items-center gap-1 rounded-lg border border-[#DDD8CE] bg-white px-2.5 py-1 text-xs font-medium text-[#173D35] hover:bg-[#EFECE3] dark:border-[#29443C] dark:bg-[#0E1C18] dark:text-[#F4F2EC] dark:hover:bg-[#1B332D] whitespace-nowrap"
                         >
                           <Check className="h-3 w-3" />
-                          Mark Read
+                          {t('account.profile.markRead')}
                         </button>
                       )}
                     </div>
@@ -284,3 +300,5 @@ export function ProfileSettingsView({
     </div>
   );
 }
+
+export default ProfileSettingsView;

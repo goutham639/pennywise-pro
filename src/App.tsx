@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import i18n from './i18n';
 import {
   Activity,
@@ -108,6 +109,7 @@ import {
 } from './utils/itemizedExtraction';
 
 export default function App() {
+  const { t } = useTranslation();
   // Theme state synced cleanly with Tailwind v4 `@custom-variant dark`
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -286,8 +288,8 @@ export default function App() {
       } catch (err) {
         pushToast(
           'error',
-          'Could not load Supabase workspace',
-          err instanceof Error ? err.message : 'Check your database migration and RLS policies.',
+          t('toasts.supabaseLoadFailed'),
+          err instanceof Error ? err.message : t('toasts.supabaseLoadFailedDesc'),
         );
       } finally {
         setDataLoading(false);
@@ -385,10 +387,9 @@ export default function App() {
       setRecoveryMode(false);
       setRecoveryLinkExpired(false);
 
-      const isFr = (i18n.resolvedLanguage || i18n.language || 'en').toLowerCase().startsWith('fr');
-      pushToast('success', isFr ? 'Mot de passe mis à jour' : 'Password updated');
+      pushToast('success', t('toasts.passwordUpdated'));
     },
-    [hydrateLiveSession, pushToast],
+    [hydrateLiveSession, pushToast, t],
   );
 
   const handleBackToLoginFromExpiredLink = useCallback(async () => {
@@ -436,8 +437,10 @@ export default function App() {
     setSelectedAdminClientId(DEMO_CLIENT_PRIMARY_ID);
     pushToast(
       'info',
-      `Entered Demo Mode (${role === 'admin' ? 'Tax Administrator' : 'Tax Client'})`,
-      'Showing fictional Canadian demonstration data separated from live Supabase records.',
+      t('toasts.demoModeEntered', {
+        role: role === 'admin' ? t('toasts.roles.admin') : t('toasts.roles.client'),
+      }),
+      t('toasts.demoModeEnteredDesc'),
     );
   };
 
@@ -453,7 +456,9 @@ export default function App() {
     setActiveNav(nextRole === 'admin' ? 'admin-dashboard' : 'dashboard');
     pushToast(
       'info',
-      `Switched Demo Preview to ${nextRole === 'admin' ? 'Tax Administrator Portal' : 'Tax Client Portal'}`,
+      t('toasts.demoSwitched', {
+        portal: nextRole === 'admin' ? t('toasts.portals.admin') : t('toasts.portals.client'),
+      }),
     );
   };
 
@@ -464,7 +469,7 @@ export default function App() {
     setMode(null);
     setCurrentUser(null);
     setMobileMenuOpen(false);
-    pushToast('success', 'Signed out successfully');
+    pushToast('success', t('toasts.signedOutSuccess'));
   };
 
   // Scoped derivations enforcing Client vs. Assigned Administrator isolation
@@ -628,7 +633,7 @@ export default function App() {
         setTransactions((prev) =>
           prev.map((t) => (t.id === payload.id ? { ...(data as Transaction), amount: Number(data.amount) } : t)),
         );
-        pushToast('success', 'Transaction updated');
+        pushToast('success', t('toasts.txUpdated'));
       } else {
         const { data, error } = await supabase
           .from('transactions')
@@ -648,7 +653,7 @@ export default function App() {
           .single();
         if (error || !data) throw new Error(error?.message || 'Insert failed.');
         setTransactions((prev) => [{ ...(data as Transaction), amount: Number(data.amount) }, ...prev]);
-        pushToast('success', 'Transaction saved to ledger');
+        pushToast('success', t('toasts.txSaved'));
       }
       return;
     }
@@ -658,7 +663,7 @@ export default function App() {
       setTransactions((prev) =>
         prev.map((t) => (t.id === payload.id ? { ...t, ...payload } : t)),
       );
-      pushToast('success', 'Transaction updated (Demo Mode)');
+      pushToast('success', t('toasts.txUpdatedDemo'));
     } else {
       const created: Transaction = {
         id: `tx-${Date.now()}`,
@@ -675,7 +680,7 @@ export default function App() {
         created_at: new Date().toISOString(),
       };
       setTransactions((prev) => [created, ...prev]);
-      pushToast('success', 'Transaction added (Demo Mode)');
+      pushToast('success', t('toasts.txAddedDemo'));
     }
   };
 
@@ -684,12 +689,12 @@ export default function App() {
     if (mode === 'live' && supabase) {
       const { error } = await supabase.from('transactions').delete().eq('id', id);
       if (error) {
-        pushToast('error', 'Failed to delete transaction', error.message);
+        pushToast('error', t('toasts.txDeleteFailed'), error.message);
         return;
       }
     }
     setTransactions((prev) => prev.filter((t) => t.id !== id));
-    pushToast('success', 'Transaction deleted');
+    pushToast('success', t('toasts.txDeleted'));
   };
 
   const handleVerifyTransaction = async (txId: string) => {
@@ -707,7 +712,7 @@ export default function App() {
         })
         .eq('id', txId);
       if (error) {
-        pushToast('error', 'Verification failed', error.message);
+        pushToast('error', t('toasts.verificationFailed'), error.message);
         return;
       }
     }
@@ -719,7 +724,7 @@ export default function App() {
       ),
     );
     await appendAudit('transaction_verified', 'transaction', target.client_id, { merchant: target.merchant }, txId);
-    pushToast('success', 'Transaction marked verified', 'It will now be included in confirmed financial reports.');
+    pushToast('success', t('toasts.txVerified'), t('toasts.txVerifiedDesc'));
   };
 
   // ==================== DOCUMENT & AI EXTRACTION HANDLERS ====================
@@ -825,7 +830,11 @@ export default function App() {
         await appendAudit('document_ai_extracted', 'document', doc.client_id, { file_name: doc.file_name, source }, doc.id);
       }
 
-      pushToast('success', "I've found some details. Please review them.", `Extracted via ${source}. Verify fields before confirming.`);
+      pushToast(
+        'success',
+        t('toasts.extractionFoundDetails'),
+        t('toasts.extractionFoundDetailsDesc', { source }),
+      );
       return true;
     } catch (err) {
       if (mode === 'live' && supabase) {
@@ -841,8 +850,8 @@ export default function App() {
       }
       pushToast(
         'error',
-        'AI document extraction failed',
-        err instanceof Error ? err.message : 'Check Gemini API configuration.',
+        t('toasts.extractionFailed'),
+        err instanceof Error ? err.message : t('toasts.extractionFailedDesc'),
       );
       return false;
     }
@@ -889,8 +898,10 @@ export default function App() {
 
         pushToast(
           'success',
-          `Verified ${result.total_imported_count} imported transaction${result.total_imported_count === 1 ? '' : 's'}`,
-          `All imported lines from ${doc.file_name} are now verified without amount changes, and the statement is Confirmed.`,
+          result.total_imported_count === 1
+            ? t('toasts.statementVerifiedOne')
+            : t('toasts.statementVerifiedOther', { count: result.total_imported_count }),
+          t('toasts.statementVerifiedDesc', { fileName: doc.file_name }),
         );
         return;
       } catch (err) {
@@ -898,7 +909,7 @@ export default function App() {
           err instanceof Error
             ? err.message
             : 'Unable to verify imported bank statement transactions.';
-        pushToast('error', 'Statement verification failed', msg);
+        pushToast('error', t('toasts.statementVerificationFailed'), msg);
         throw new Error(msg);
       }
     }
@@ -964,8 +975,10 @@ export default function App() {
 
     pushToast(
       'success',
-      `Verified ${linkedTxIds.length} imported transaction${linkedTxIds.length === 1 ? '' : 's'}`,
-      `All imported lines from ${doc.file_name} are now verified without amount changes, and the statement is Confirmed.`,
+      linkedTxIds.length === 1
+        ? t('toasts.statementVerifiedOne')
+        : t('toasts.statementVerifiedOther', { count: linkedTxIds.length }),
+      t('toasts.statementVerifiedDesc', { fileName: doc.file_name }),
     );
   };
 
@@ -1161,7 +1174,7 @@ export default function App() {
 
         if (rpcErr) {
           const errMsg = rpcErr.message || 'Supabase rejected document approval.';
-          pushToast('error', 'Approval failed', errMsg);
+          pushToast('error', t('toasts.approvalFailed'), errMsg);
           throw new Error(errMsg);
         }
 
@@ -1180,16 +1193,16 @@ export default function App() {
         const refreshedDoc = liveData.documents.find((d) => d.id === doc.id);
         if (!refreshedDoc || refreshedDoc.status !== 'Confirmed') {
           const statusMsg = `Document approval did not transition status to Confirmed in Supabase (current status: ${refreshedDoc?.status ?? 'unknown'}).`;
-          pushToast('error', 'Confirmation incomplete', statusMsg);
+          pushToast('error', t('toasts.confirmationIncomplete'), statusMsg);
           throw new Error(statusMsg);
         }
 
         pushToast(
           'success',
-          'Document approved & Confirmed',
+          t('toasts.docApprovedConfirmed'),
           linkedTxId
-            ? 'Document is now Confirmed in Supabase with 1 verified ledger transaction for the final grand total.'
-            : 'Document is now Confirmed in Supabase.',
+            ? t('toasts.docApprovedDescLinked')
+            : t('toasts.docApprovedDescNoLinked'),
         );
         return;
       }
@@ -1246,7 +1259,7 @@ export default function App() {
         const errMsg = isMissingRpc
           ? `${rpcErr.message} Apply supabase/migrations/20261121_invoice_processing.sql in your Supabase SQL Editor to enable invoice metadata, unpaid obligation saving, and document type preservation.`
           : rpcErr.message || 'Supabase rejected document confirmation.';
-        pushToast('error', 'Confirmation failed', errMsg);
+        pushToast('error', t('toasts.confirmationFailed'), errMsg);
         throw new Error(errMsg);
       }
 
@@ -1267,20 +1280,27 @@ export default function App() {
       const refreshedDoc = liveData.documents.find((d) => d.id === doc.id);
       if (!refreshedDoc || (refreshedDoc.status !== 'Client Confirmed' && refreshedDoc.status !== 'Confirmed')) {
         const statusMsg = `Confirmation did not persist in Supabase (current status: ${refreshedDoc?.status ?? 'unknown'}).`;
-        pushToast('error', 'Confirmation did not persist', statusMsg);
+        pushToast('error', t('toasts.confirmationDidNotPersist'), statusMsg);
         throw new Error(statusMsg);
       }
 
       pushToast(
         'success',
-        isInvoice ? 'Invoice confirmed & saved' : 'Document confirmed & saved',
+        isInvoice ? t('toasts.invoiceConfirmed') : t('toasts.docConfirmed'),
         isInvoice && effectivePaymentStatus !== 'paid'
-          ? `Saved in Supabase as Client Confirmed (${effectivePaymentStatus === 'unpaid' ? 'unpaid' : effectivePaymentStatus === 'partially_paid' ? 'partially paid' : 'payment status unknown'} obligation — no paid expense transaction created).`
+          ? t('toasts.obligationSavedDesc', {
+              status:
+                effectivePaymentStatus === 'unpaid'
+                  ? 'unpaid'
+                  : effectivePaymentStatus === 'partially_paid'
+                    ? 'partially paid'
+                    : 'unknown',
+            })
           : createdTx
-            ? 'Saved in Supabase as Client Confirmed with 1 recorded grand-total transaction.'
+            ? t('toasts.createdTxDesc')
             : updatedTx
-              ? 'Saved in Supabase as Client Confirmed and updated the existing linked recorded transaction.'
-              : 'Saved in Supabase as Client Confirmed.',
+              ? t('toasts.updatedTxDesc')
+              : t('toasts.savedClientConfirmed'),
       );
       return;
     }
@@ -1401,21 +1421,21 @@ export default function App() {
     pushToast(
       'success',
       isAdminActor
-        ? 'Document approved & Confirmed'
+        ? t('toasts.docApprovedConfirmed')
         : isInvoice
-          ? 'Invoice confirmed & saved'
-          : 'Document confirmed & saved',
+          ? t('toasts.invoiceConfirmed')
+          : t('toasts.docConfirmed'),
       isAdminActor
         ? linkedTxId
-          ? 'Document marked Confirmed with 1 verified ledger transaction for the final grand total.'
-          : 'Validated itemized document record saved.'
+          ? t('toasts.docApprovedDemoDescLinked')
+          : t('toasts.docApprovedDemoDescNoLinked')
         : isInvoice && effectivePaymentStatus !== 'paid'
-          ? 'Saved as Client Confirmed invoice obligation — no paid expense transaction was created.'
+          ? t('toasts.obligationSavedDemoDesc')
           : linkedTxId && !existingLinkedTx
-            ? 'Saved as Client Confirmed with 1 recorded grand-total transaction.'
+            ? t('toasts.createdTxDemoDesc')
             : demoUpdatedExistingTx
-              ? 'Saved as Client Confirmed and updated the existing linked recorded transaction.'
-              : 'Saved as Client Confirmed.',
+              ? t('toasts.updatedTxDemoDesc')
+              : t('toasts.savedClientConfirmedDemo'),
     );
   };
 
@@ -1550,13 +1570,13 @@ export default function App() {
     }
 
     if (emailRes.delivered) {
-      pushToast('success', 'Notification & email sent via Resend', emailRes.message);
+      pushToast('success', t('toasts.emailSent'), emailRes.message);
     } else if (emailRes.emailStatus === 'skipped' || emailRes.emailStatus === 'not_configured') {
       // Treat skipped / not_configured like unconfigured without showing an error toast
     } else {
       pushToast(
         'warning',
-        'Portal notification saved · Email not sent',
+        t('toasts.emailWarningTitle'),
         emailRes.message,
       );
     }
@@ -1611,18 +1631,18 @@ export default function App() {
       setAuditLogs(liveData.auditLogs);
 
       if (status === 'closed' && !shouldNotifyEmail) {
-        pushToast('success', 'Inquiry closed', 'The inquiry status is now Closed.');
+        pushToast('success', t('toasts.inquiryClosed'), t('toasts.inquiryClosedDesc'));
       } else if (emailDelivered) {
         pushToast(
           'success',
-          status === 'closed' ? 'Reply sent & inquiry closed' : 'Reply sent to client',
-          'Your reply was saved and delivered via email.',
+          status === 'closed' ? t('toasts.replySentAndClosed') : t('toasts.replySentToClient'),
+          t('toasts.replyDeliveredDesc'),
         );
       } else {
         pushToast(
           'warning',
-          status === 'closed' ? 'Inquiry closed · Email not sent' : 'Reply saved · Email not sent',
-          emailMessage || 'The client can still read your reply in their portal.',
+          status === 'closed' ? t('toasts.inquiryClosedEmailNotSent') : t('toasts.replySavedEmailNotSent'),
+          emailMessage || t('toasts.clientCanStillReadDesc'),
         );
       }
       return;
@@ -1649,8 +1669,8 @@ export default function App() {
     );
     pushToast(
       'success',
-      status === 'closed' ? 'Demo inquiry closed' : 'Demo reply saved',
-      'Switch to Demo Tax Client view to see the updated inquiry and reply.',
+      status === 'closed' ? t('toasts.demoInquiryClosed') : t('toasts.demoReplySaved'),
+      t('toasts.demoInquiryDesc'),
     );
   };
 
@@ -1662,7 +1682,7 @@ export default function App() {
         .update({ status: 'Confirmed' })
         .eq('id', apt.id);
       if (error) {
-        pushToast('error', 'Could not confirm appointment', error.message);
+        pushToast('error', t('toasts.appointmentConfirmFailed'), error.message);
         return;
       }
     }
@@ -1751,7 +1771,7 @@ export default function App() {
         .update({ status: 'Cancelled' })
         .eq('id', apt.id);
       if (error) {
-        pushToast('error', 'Could not cancel appointment', error.message);
+        pushToast('error', t('toasts.appointmentCancelFailed'), error.message);
         return;
       }
     }
@@ -1796,7 +1816,7 @@ export default function App() {
     if (mode === 'live' && supabase) {
       const { error } = await supabase.from('notifications').update({ is_read: true }).eq('id', id);
       if (error) {
-        pushToast('error', 'Could not update notification', error.message);
+        pushToast('error', t('toasts.notificationUpdateFailed'), error.message);
         return;
       }
     }
@@ -1814,14 +1834,14 @@ export default function App() {
         .update({ is_read: true })
         .in('id', unreadIds);
       if (error) {
-        pushToast('error', 'Could not mark notifications as read', error.message);
+        pushToast('error', t('toasts.notificationsMarkReadFailed'), error.message);
         return;
       }
     }
     setNotifications((prev) =>
       prev.map((n) => (unreadIds.includes(n.id) ? { ...n, is_read: true } : n)),
     );
-    pushToast('success', 'All notifications marked as read');
+    pushToast('success', t('toasts.allNotificationsMarkedRead'));
   };
 
 
@@ -1988,14 +2008,18 @@ export default function App() {
           ]);
         }
 
-        pushToast('success', 'Client assigned', `${clientLabel} is now assigned to ${adminLabel}.`);
+        pushToast(
+          'success',
+          t('toasts.clientAssigned'),
+          t('toasts.clientAssignedDesc', { client: clientLabel, admin: adminLabel }),
+        );
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Could not assign client.';
-        pushToast('error', 'Assignment failed', message);
+        pushToast('error', t('toasts.assignmentFailed'), message);
         throw new Error(message);
       }
     },
-    [mode, profiles, currentUser, pushToast],
+    [mode, profiles, currentUser, pushToast, t],
   );
 
   const handleSuperadminSetUserRole = useCallback(
@@ -2031,18 +2055,18 @@ export default function App() {
 
         pushToast(
           'success',
-          nextRole === 'admin' ? 'Promoted to admin' : 'Reverted to client',
+          nextRole === 'admin' ? t('toasts.promotedToAdmin') : t('toasts.revertedToClient'),
           nextRole === 'admin'
-            ? `${targetLabel} now has administrator access.`
-            : `${targetLabel} has been reverted to a client account.`,
+            ? t('toasts.promotedDesc', { name: targetLabel })
+            : t('toasts.revertedDesc', { name: targetLabel }),
         );
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Could not update user role.';
-        pushToast('error', 'Role update failed', message);
+        pushToast('error', t('toasts.roleUpdateFailed'), message);
         throw new Error(message);
       }
     },
-    [mode, profiles, pushToast],
+    [mode, profiles, pushToast, t],
   );
 
   // ==================== NAVIGATION CONFIG ====================

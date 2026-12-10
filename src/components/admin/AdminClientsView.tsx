@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Mail, Send } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { FinancialDocument, Transaction, UserProfile } from '../../types';
-import { calculateFinancialSummary, formatCAD, formatShortDate } from '../../utils/finance';
+import { calculateFinancialSummary, formatDate, formatMoney, translateCategory } from '../../utils/finance';
 import { PageHeader } from '../shared/PageHeader';
 import { EmptyState, StatusLabel } from '../shared/UiPrimitives';
 
@@ -32,6 +33,8 @@ export function AdminClientsView({
   onVerifyTransaction,
   onRequestMissingDocument,
 }: AdminClientsViewProps) {
+  const { t } = useTranslation();
+
   const activeClient = useMemo(
     () => assignedClients.find((c) => c.id === selectedClientId) ?? assignedClients[0] ?? null,
     [assignedClients, selectedClientId],
@@ -99,22 +102,22 @@ export function AdminClientsView({
     return (
       <EmptyState
         pennyMood="helpful"
-        title="No assigned clients"
-        description="Administrators only see clients explicitly linked to them in the PostgreSQL client_admin_assignments table."
+        title={t('admin.clients.emptyRosterTitle')}
+        description={t('admin.clients.emptyRosterDesc')}
       />
     );
   }
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Assigned Clients" />
+      <PageHeader title={t('admin.clients.title')} />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Client Directory Rail */}
         <aside className="rounded-2xl border border-[#E5E1D8] bg-white shadow-[0_1px_2px_rgba(23,61,53,0.04)] xl:col-span-4 dark:border-[#223A34] dark:bg-[#132420]">
           <div className="border-b border-[#E5E1D8] px-5 py-4 dark:border-[#223A34]">
             <h2 className="font-display text-sm font-semibold text-[#1E2421] dark:text-[#F4F2EC]">
-              Client Roster ({assignedClients.length})
+              {t('admin.clients.rosterTitle', { count: assignedClients.length })}
             </h2>
           </div>
           <ul className="divide-y divide-[#EFECE4] dark:divide-[#1E332D]">
@@ -138,12 +141,15 @@ export function AdminClientsView({
                       </p>
                       {unverified > 0 && (
                         <span className="tabular-nums text-[11px] font-semibold text-[#B85742] tabular-nums dark:text-[#F4A28C] whitespace-nowrap">
-                          {unverified} unverified
+                          {t('admin.clients.unverifiedCount', { count: unverified })}
                         </span>
                       )}
                     </div>
                     <p className="mt-0.5 text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                      {client.province} · Tax Year {client.preferred_tax_year}
+                      {t('admin.clients.taxYearSub', {
+                        province: client.province,
+                        year: client.preferred_tax_year,
+                      })}
                     </p>
                     <p className="mt-0.5 truncate tabular-nums text-[11px] text-[#56615C] dark:text-[#A5B9A5]">
                       {client.email}
@@ -166,32 +172,37 @@ export function AdminClientsView({
                     {activeClient.full_name}
                   </h2>
                   <p className="mt-0.5 text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                    {activeClient.email} · {activeClient.phone || 'No phone on file'} · Province:{' '}
-                    {activeClient.province}
+                    {activeClient.email} · {activeClient.phone || t('admin.clients.noPhone')} · {t('admin.clients.provinceLabel', { province: activeClient.province })}
                   </p>
                 </div>
                 <span className="tabular-nums text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                  Tax Year {activeClient.preferred_tax_year}
+                  {t('admin.clients.taxYearLabel', { year: activeClient.preferred_tax_year })}
                 </span>
               </div>
 
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <p className="text-xs text-[#56615C] dark:text-[#A5B9A5]">Total Recorded Income</p>
+                  <p className="text-xs text-[#56615C] dark:text-[#A5B9A5]">
+                    {t('admin.clients.summary.totalIncome')}
+                  </p>
                   <p className="mt-1 tabular-nums text-lg font-semibold text-[#173D35] tabular-nums dark:text-[#A5B9A5]">
-                    {formatCAD(summary.totalIncome)}
+                    {formatMoney(summary.totalIncome)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#56615C] dark:text-[#A5B9A5]">Total Recorded Expenses</p>
+                  <p className="text-xs text-[#56615C] dark:text-[#A5B9A5]">
+                    {t('admin.clients.summary.totalExpenses')}
+                  </p>
                   <p className="mt-1 tabular-nums text-lg font-semibold text-[#C85B43] tabular-nums dark:text-[#F4A28C]">
-                    {formatCAD(summary.totalExpenses)}
+                    {formatMoney(summary.totalExpenses)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#56615C] dark:text-[#A5B9A5]">Income Minus Recorded Expenses</p>
+                  <p className="text-xs text-[#56615C] dark:text-[#A5B9A5]">
+                    {t('admin.clients.summary.netIncome')}
+                  </p>
                   <p className="mt-1 tabular-nums text-lg font-semibold text-[#1E2421] tabular-nums dark:text-[#F4F2EC]">
-                    {formatCAD(summary.incomeMinusExpenses)}
+                    {formatMoney(summary.incomeMinusExpenses)}
                   </p>
                 </div>
               </div>
@@ -202,20 +213,20 @@ export function AdminClientsView({
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E1D8] px-6 py-4 dark:border-[#223A34]">
                 <div>
                   <h3 className="font-display text-sm font-semibold text-[#1E2421] dark:text-[#F4F2EC]">
-                    Client Financial Transactions ({filteredClientTx.length})
+                    {t('admin.clients.transactions.title', { count: filteredClientTx.length })}
                   </h3>
                   {txStatusFilter === 'recorded' && (
                     <p className="mt-0.5 text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                      Showing unverified records awaiting verification
+                      {t('admin.clients.transactions.unverifiedSubtitle')}
                     </p>
                   )}
                 </div>
                 <div className="flex items-center gap-1 rounded-xl border border-[#E5E1D8] bg-[#FAF8F4] p-1 dark:border-[#223A34] dark:bg-[#0D1916]">
                   {(
                     [
-                      { id: 'all', label: `All (${clientTx.length})` },
-                      { id: 'recorded', label: `Unverified (${clientUnverifiedCount})` },
-                      { id: 'verified', label: `Verified (${clientVerifiedCount})` },
+                      { id: 'all', label: t('admin.clients.transactions.filterAll', { count: clientTx.length }) },
+                      { id: 'recorded', label: t('admin.clients.transactions.filterRecorded', { count: clientUnverifiedCount }) },
+                      { id: 'verified', label: t('admin.clients.transactions.filterVerified', { count: clientVerifiedCount }) },
                     ] as const
                   ).map((item) => (
                     <button
@@ -238,10 +249,10 @@ export function AdminClientsView({
                 <div className="flex flex-wrap items-center justify-between gap-3 p-6 text-sm text-[#56615C] dark:text-[#A5B9A5]">
                   <span>
                     {clientTx.length === 0
-                      ? 'This client has not recorded any transactions yet.'
+                      ? t('admin.clients.transactions.emptyNone')
                       : txStatusFilter === 'recorded'
-                        ? 'All transactions for this client are verified.'
-                        : 'No verified transactions recorded yet for this client.'}
+                        ? t('admin.clients.transactions.emptyAllVerified')
+                        : t('admin.clients.transactions.emptyNoVerified')}
                   </span>
                   {txStatusFilter !== 'all' && clientTx.length > 0 && (
                     <button
@@ -249,7 +260,7 @@ export function AdminClientsView({
                       onClick={() => setTxStatusFilter('all')}
                       className="text-xs font-semibold text-[#173D35] hover:underline dark:text-[#D9B66F]"
                     >
-                      Show all transactions
+                      {t('admin.clients.transactions.showAll')}
                     </button>
                   )}
                 </div>
@@ -258,22 +269,24 @@ export function AdminClientsView({
                   <table className="w-full text-left text-sm">
                     <thead>
                       <tr className="border-b border-[#E5E1D8] text-xs font-medium text-[#56615C] dark:border-[#223A34] dark:text-[#A5B9A5]">
-                        <th className="px-5 py-2.5">Date</th>
-                        <th className="px-4 py-2.5">Merchant / Category</th>
-                        <th className="px-4 py-2.5">Status</th>
-                        <th className="px-4 py-2.5 text-right">Amount</th>
-                        <th className="px-5 py-2.5 text-right">Verify</th>
+                        <th className="px-5 py-2.5">{t('admin.clients.transactions.colDate')}</th>
+                        <th className="px-4 py-2.5">{t('admin.clients.transactions.colMerchantCategory')}</th>
+                        <th className="px-4 py-2.5">{t('admin.clients.transactions.colStatus')}</th>
+                        <th className="px-4 py-2.5 text-right">{t('admin.clients.transactions.colAmount')}</th>
+                        <th className="px-5 py-2.5 text-right">{t('admin.clients.transactions.colVerify')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#EFECE4] dark:divide-[#1E332D]">
                       {filteredClientTx.map((tx) => (
                         <tr key={tx.id} className="transition-colors hover:bg-[#FAF8F4] dark:hover:bg-[#192F2A]/50">
                           <td className="px-5 py-2.5 tabular-nums text-xs text-[#56615C] tabular-nums dark:text-[#A5B9A5] whitespace-nowrap">
-                            {formatShortDate(tx.transaction_date)}
+                            {formatDate(tx.transaction_date)}
                           </td>
                           <td className="px-4 py-2.5">
                             <p className="font-medium text-[#1E2421] dark:text-[#F4F2EC]">{tx.merchant}</p>
-                            <p className="text-xs text-[#56615C] dark:text-[#A5B9A5]">{tx.category}</p>
+                            <p className="text-xs text-[#56615C] dark:text-[#A5B9A5]">
+                              {translateCategory(tx.category, t)}
+                            </p>
                           </td>
                           <td className="px-4 py-2.5">
                             <StatusLabel status={tx.status} />
@@ -286,7 +299,7 @@ export function AdminClientsView({
                             }`}
                           >
                             {tx.type === 'income' ? '+' : '-'}
-                            {formatCAD(tx.amount)}
+                            {formatMoney(tx.amount)}
                           </td>
                           <td className="px-5 py-2.5 text-right whitespace-nowrap">
                             {tx.status === 'recorded' ? (
@@ -296,7 +309,7 @@ export function AdminClientsView({
                                 className="inline-flex items-center gap-1 rounded-lg border border-[#D8D3C6] px-2.5 py-1 text-xs font-medium text-[#173D35] transition-colors hover:bg-[#F7F5EF] dark:border-[#2B473F] dark:text-[#D9B66F] dark:hover:bg-[#192F2A]"
                               >
                                 <CheckCircle2 className="h-3.5 w-3.5 text-[#173D35] dark:text-[#A5B9A5]" />
-                                Verify
+                                {t('admin.clients.transactions.verifyBtn')}
                               </button>
                             ) : (
                               <span className="text-xs text-[#85918B]">—</span>
@@ -318,36 +331,36 @@ export function AdminClientsView({
               <div className="flex items-center gap-2">
                 <Mail className="h-4 w-4 text-[#173D35] dark:text-[#D9B66F]" />
                 <h3 className="font-display text-sm font-semibold text-[#1E2421] dark:text-[#F4F2EC]">
-                  Request Missing Document from {activeClient.full_name}
+                  {t('admin.clients.missingDoc.title', { name: activeClient.full_name })}
                 </h3>
               </div>
               <p className="mt-1 text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                Records an in-app notification and triggers the Resend email workflow without exposing confidential financial figures. ({clientDocs.length} documents currently on file)
+                {t('admin.clients.missingDoc.description', { count: clientDocs.length })}
               </p>
 
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-medium text-[#1E2421] dark:text-[#D5DDD5]">
-                    Document Requested
+                    {t('admin.clients.missingDoc.docLabel')}
                   </label>
                   <input
                     type="text"
                     required
                     value={docRequestName}
                     onChange={(e) => setDocRequestName(e.target.value)}
-                    placeholder="e.g., 2025 T4 Slip or Employer Form T2200"
+                    placeholder={t('admin.clients.missingDoc.docPlaceholder')}
                     className="mt-1 w-full rounded-xl border border-[#D8D3C6] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2421] outline-none transition-colors focus:border-[#173D35] focus:bg-white dark:border-[#2B473F] dark:bg-[#0D1916] dark:text-[#F4F2EC] dark:focus:border-[#D9B66F]"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#1E2421] dark:text-[#D5DDD5]">
-                    Non-Confidential Instructions
+                    {t('admin.clients.missingDoc.notesLabel')}
                   </label>
                   <input
                     type="text"
                     value={docRequestNotes}
                     onChange={(e) => setDocRequestNotes(e.target.value)}
-                    placeholder="e.g., Please upload PDF via your Document Vault"
+                    placeholder={t('admin.clients.missingDoc.notesPlaceholder')}
                     className="mt-1 w-full rounded-xl border border-[#D8D3C6] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2421] outline-none transition-colors focus:border-[#173D35] focus:bg-white dark:border-[#2B473F] dark:bg-[#0D1916] dark:text-[#F4F2EC] dark:focus:border-[#D9B66F]"
                   />
                 </div>
@@ -360,7 +373,7 @@ export function AdminClientsView({
                   className="inline-flex items-center gap-2 rounded-xl bg-[#173D35] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1F5146] disabled:opacity-50 dark:bg-[#D9B66F] dark:text-[#122621] dark:hover:bg-[#E4C687]"
                 >
                   <Send className="h-3.5 w-3.5" />
-                  {sendingRequest ? 'Sending Request...' : 'Send Missing Document Request'}
+                  {sendingRequest ? t('admin.clients.missingDoc.sendingBtn') : t('admin.clients.missingDoc.sendBtn')}
                 </button>
               </div>
             </form>

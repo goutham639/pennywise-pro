@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { ProfileSettingsView } from '../components/client/ProfileSettingsView';
 import { PageHeader } from '../components/shared/PageHeader';
 import { supabase } from '../lib/supabase';
@@ -32,6 +33,8 @@ export function Settings({
   onMarkNotificationRead,
   pushToast,
 }: SettingsPageProps) {
+  const { t } = useTranslation();
+
   const handleUpdateProfile = async (updates: {
     full_name: string;
     phone: string;
@@ -46,31 +49,42 @@ export function Settings({
     if (mode === 'live' && supabase) {
       const { error } = await supabase.from('profiles').update(normalizedUpdates).eq('id', profile.id);
       if (error) {
-        pushToast('error', 'Profile update failed', error.message);
+        pushToast('error', t('account.settingsPage.toasts.profileUpdateFailed'), error.message);
         return;
       }
     }
     const updatedUser: UserProfile = { ...profile, ...normalizedUpdates };
     setCurrentUser(updatedUser);
     setProfiles((prev) => prev.map((p) => (p.id === updatedUser.id ? updatedUser : p)));
-    pushToast('success', 'Profile settings saved');
+    pushToast('success', t('account.settingsPage.toasts.profileSaved'));
   };
 
   const handleTriggerPasswordReset = async () => {
     if (mode !== 'live' || !supabase) {
-      pushToast('info', 'Demo Mode', 'Password resets are available when connected to Supabase Auth.');
+      pushToast(
+        'info',
+        t('account.settingsPage.toasts.demoModeTitle'),
+        t('account.settingsPage.toasts.demoModeDesc'),
+      );
       return;
     }
     const { error } = await supabase.auth.resetPasswordForEmail(profile.email, {
       redirectTo: window.location.origin,
     });
-    if (error) pushToast('error', 'Password reset failed', error.message);
-    else pushToast('success', 'Password reset email sent', `Check ${profile.email} for the reset link.`);
+    if (error) {
+      pushToast('error', t('account.settingsPage.toasts.resetFailed'), error.message);
+    } else {
+      pushToast(
+        'success',
+        t('account.settingsPage.toasts.resetSentTitle'),
+        t('account.settingsPage.toasts.resetSentDesc', { email: profile.email }),
+      );
+    }
   };
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Account Settings" />
+      <PageHeader title={t('account.settingsPage.title')} />
 
       <ProfileSettingsView
         mode={mode}

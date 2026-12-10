@@ -218,11 +218,13 @@ export interface Appointment {
 export interface CraReference {
   id: string;
   title: string;
+  titleFr?: string;
   taxYear: string;
   category: string;
   url: string;
   urlFr?: string;
   summary: string;
+  summaryFr?: string;
 }
 
 export interface ChatMessage {

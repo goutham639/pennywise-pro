@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
 
 export type PennyMood = 'happy' | 'thinking' | 'concerned' | 'celebrating' | 'helpful';
@@ -32,6 +33,7 @@ const PENNY_IMAGE_MAP: Record<PennyMood, { src: string; alt: string; label: stri
 };
 
 function PennySvgFallback({ mood, className }: { mood: PennyMood; className?: string }) {
+  const { t } = useTranslation();
   return (
     <svg
       viewBox="0 0 120 120"
@@ -39,7 +41,7 @@ function PennySvgFallback({ mood, className }: { mood: PennyMood; className?: st
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       role="img"
-      aria-label={PENNY_IMAGE_MAP[mood].alt}
+      aria-label={t(`shell.penny.alt.${mood}`, PENNY_IMAGE_MAP[mood].alt)}
     >
       <rect width="120" height="120" rx="24" fill="#F7F5EF" />
       {/* Gold sprout */}
@@ -109,8 +111,10 @@ export function PennyMascot({
   float?: boolean;
   className?: string;
 }) {
+  const { t } = useTranslation();
   const [imgFailed, setImgFailed] = useState(false);
   const meta = PENNY_IMAGE_MAP[mood];
+  const altText = t(`shell.penny.alt.${mood}`, meta.alt);
 
   return (
     <div
@@ -123,7 +127,7 @@ export function PennyMascot({
       ) : (
         <img
           src={meta.src}
-          alt={meta.alt}
+          alt={altText}
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
           className="h-full w-full object-cover"

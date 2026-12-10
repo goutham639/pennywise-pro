@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelLeftClose, PanelLeftOpen, Users, X } from 'lucide-react';
 import type { AppMode } from '../../types';
 import { BrandMark } from '../shared/UiPrimitives';
@@ -38,9 +39,15 @@ export function Sidebar({
   onSelectNav,
   onSwitchDemoRole,
 }: SidebarProps) {
+  const { t } = useTranslation();
+
   const renderSidebarContent = (isCollapsed: boolean, isMobileDrawer: boolean) => {
-    const demoSwitchLabel = `Switch to ${isAdmin ? 'Demo Client' : 'Demo Admin'}`;
-    const collapseLabel = isCollapsed ? 'Expand sidebar' : 'Collapse sidebar';
+    const demoSwitchLabel = isAdmin
+      ? t('shell.sidebar.switchToDemoClient')
+      : t('shell.sidebar.switchToDemoAdmin');
+    const collapseLabel = isCollapsed
+      ? t('shell.sidebar.expandSidebar')
+      : t('shell.sidebar.collapseSidebar');
 
     return (
       <div className="flex h-full flex-col">
@@ -69,7 +76,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={onCloseMobileMenu}
-              aria-label="Close navigation menu"
+              aria-label={t('shell.sidebar.closeNav')}
               className="rounded-lg p-1 text-[#56615C] hover:bg-[#F7F5EF] lg:hidden dark:text-[#A5B9A5] dark:hover:bg-[#192F2A]"
             >
               <X className="h-5 w-5" />
@@ -172,7 +179,7 @@ export function Sidebar({
                 ) : (
                   <PanelLeftClose className="h-4 w-4 shrink-0" />
                 )}
-                {!isCollapsed && <span>Collapse</span>}
+                {!isCollapsed && <span>{t('shell.sidebar.collapse')}</span>}
                 {isCollapsed && (
                   <span role="tooltip" className={TOOLTIP_CLASSES}>
                     {collapseLabel}

@@ -6,6 +6,14 @@ import { transactionsEn, transactionsFr } from './locales/transactions';
 import { taxCenterEn, taxCenterFr } from './locales/taxCenter';
 import { documentsEn, documentsFr } from './locales/documents';
 import { taxTeamEn, taxTeamFr } from './locales/taxTeam';
+import { assistantEn, assistantFr } from './locales/assistant';
+import { shellEn, shellFr } from './locales/shell';
+import { accountEn, accountFr } from './locales/account';
+import { learnEn, learnFr } from './locales/learn';
+import { toastsEn, toastsFr } from './locales/toasts';
+import { adminEn, adminFr } from './locales/admin';
+import { adminReviewsEn, adminReviewsFr } from './locales/adminReviews';
+import { superadminEn, superadminFr } from './locales/superadmin';
 
 const resources = {
   en: {
@@ -392,7 +400,7 @@ const resources = {
             t4: "Feuillets T4 – revenus d'emploi",
             deductions: 'REER, formulaire T2200 et pièces justificatives',
             receipts: 'Reçus de dépenses déductibles',
-            invoices: "Factures et factures de services publics / bureau à domicile",
+            invoices: "Factures de services publics et de bureau à domicile",
             statements: 'États financiers et fiscaux',
           },
         },
@@ -525,5 +533,21 @@ i18n.addResourceBundle('en', 'translation', documentsEn, true, true);
 i18n.addResourceBundle('fr', 'translation', documentsFr, true, true);
 i18n.addResourceBundle('en', 'translation', taxTeamEn, true, true);
 i18n.addResourceBundle('fr', 'translation', taxTeamFr, true, true);
+i18n.addResourceBundle('en', 'translation', assistantEn, true, true);
+i18n.addResourceBundle('fr', 'translation', assistantFr, true, true);
+i18n.addResourceBundle('en', 'translation', shellEn, true, true);
+i18n.addResourceBundle('fr', 'translation', shellFr, true, true);
+i18n.addResourceBundle('en', 'translation', accountEn, true, true);
+i18n.addResourceBundle('fr', 'translation', accountFr, true, true);
+i18n.addResourceBundle('en', 'translation', learnEn, true, true);
+i18n.addResourceBundle('fr', 'translation', learnFr, true, true);
+i18n.addResourceBundle('en', 'translation', toastsEn, true, true);
+i18n.addResourceBundle('fr', 'translation', toastsFr, true, true);
+i18n.addResourceBundle('en', 'translation', adminEn, true, true);
+i18n.addResourceBundle('fr', 'translation', adminFr, true, true);
+i18n.addResourceBundle('en', 'translation', adminReviewsEn, true, true);
+i18n.addResourceBundle('fr', 'translation', adminReviewsFr, true, true);
+i18n.addResourceBundle('en', 'translation', superadminEn, true, true);
+i18n.addResourceBundle('fr', 'translation', superadminFr, true, true);
 
 export default i18n;

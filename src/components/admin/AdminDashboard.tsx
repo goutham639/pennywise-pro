@@ -19,10 +19,11 @@ import type {
   Transaction,
   UserProfile,
 } from '../../types';
-import { formatCAD, formatShortDate, isAppointmentPast } from '../../utils/finance';
+import { formatDate, formatMoney, isAppointmentPast } from '../../utils/finance';
 import { KpiSparkline, type SparklinePoint } from '../shared/KpiSparkline';
 import { PageHeader } from '../shared/PageHeader';
 import { StatusLabel } from '../shared/UiPrimitives';
+import { useTranslation } from 'react-i18next';
 
 function buildRealDateSeries(isoDates: string[], cumulative = false): SparklinePoint[] {
   const cleanDays = isoDates
@@ -105,6 +106,7 @@ export function AdminDashboard({
   onNavigate,
   onSelectClient,
 }: AdminDashboardProps) {
+  const { t } = useTranslation();
   const clientById = useMemo(
     () => new Map(assignedClients.map((c) => [c.id, c])),
     [assignedClients],
@@ -194,8 +196,8 @@ export function AdminDashboard({
         id: `doc-${doc.id}`,
         kind: 'document',
         title: doc.file_name,
-        clientName: client?.full_name ?? 'Assigned Client',
-        meta: `Document review · ${formatShortDate(doc.created_at)}`,
+        clientName: client?.full_name ?? t('admin.dashboard.attention.defaultClientName'),
+        meta: t('admin.dashboard.attention.docMeta', { date: formatDate(doc.created_at) }),
         status: doc.status,
         timestamp: new Date(doc.created_at).getTime(),
         onOpen: () =>
@@ -212,8 +214,8 @@ export function AdminDashboard({
         id: `inq-${inq.id}`,
         kind: 'inquiry',
         title: inq.subject,
-        clientName: client?.full_name ?? 'Assigned Client',
-        meta: `Client inquiry · ${formatShortDate(inq.created_at)}`,
+        clientName: client?.full_name ?? t('admin.dashboard.attention.defaultClientName'),
+        meta: t('admin.dashboard.attention.inquiryMeta', { date: formatDate(inq.created_at) }),
         status: inq.status,
         timestamp: new Date(inq.created_at).getTime(),
         onOpen: () =>
@@ -229,9 +231,12 @@ export function AdminDashboard({
       items.push({
         id: `apt-${apt.id}`,
         kind: 'appointment',
-        title: apt.reason || 'Consultation Request',
-        clientName: client?.full_name ?? 'Assigned Client',
-        meta: `${formatShortDate(apt.appointment_date)} at ${apt.start_time}`,
+        title: apt.reason || t('admin.dashboard.attention.appointmentDefaultTitle'),
+        clientName: client?.full_name ?? t('admin.dashboard.attention.defaultClientName'),
+        meta: t('admin.dashboard.attention.appointmentMeta', {
+          date: formatDate(apt.appointment_date),
+          time: apt.start_time,
+        }),
         status: apt.status,
         timestamp: new Date(apt.created_at).getTime(),
         onOpen: () =>
@@ -247,9 +252,12 @@ export function AdminDashboard({
       items.push({
         id: `tx-${clientId}`,
         kind: 'transaction',
-        title: `${stats.count} unverified transaction${stats.count === 1 ? '' : 's'} (${formatCAD(stats.totalAmount)})`,
+        title: t('admin.dashboard.attention.unverifiedTxTitle', {
+          count: stats.count,
+          amount: formatMoney(stats.totalAmount),
+        }),
         clientName: client.full_name,
-        meta: `Latest entry ${formatShortDate(stats.latestDate)}`,
+        meta: t('admin.dashboard.attention.txMeta', { date: formatDate(stats.latestDate) }),
         status: 'recorded',
         timestamp: new Date(stats.latestDate).getTime(),
         onOpen: () => {
@@ -271,13 +279,16 @@ export function AdminDashboard({
     clientById,
     onNavigate,
     onSelectClient,
+    t,
   ]);
 
   // Compact Recent Client Activity replacing the large full Assigned Clients table
   const recentClientActivity = useMemo<ClientActivityItem[]>(() => {
     return assignedClients
       .map((client) => {
-        let latestSummary = `Tax Year ${client.preferred_tax_year} account active`;
+        let latestSummary = t('admin.dashboard.recentActivity.taxYearActive', {
+          year: client.preferred_tax_year,
+        });
         let latestDate = client.created_at;
         let latestTs = new Date(client.created_at).getTime() || 0;
 
@@ -287,7 +298,9 @@ export function AdminDashboard({
           if (ts >= latestTs) {
             latestTs = ts;
             latestDate = doc.created_at;
-            latestSummary = `Uploaded ${doc.file_name}`;
+            latestSummary = t('admin.dashboard.recentActivity.uploadedDoc', {
+              fileName: doc.file_name,
+            });
           }
         }
 
@@ -297,7 +310,9 @@ export function AdminDashboard({
           if (ts >= latestTs) {
             latestTs = ts;
             latestDate = inq.created_at;
-            latestSummary = `Inquiry: ${inq.subject}`;
+            latestSummary = t('admin.dashboard.recentActivity.inquirySubject', {
+              subject: inq.subject,
+            });
           }
         }
 
@@ -307,7 +322,10 @@ export function AdminDashboard({
           if (ts >= latestTs) {
             latestTs = ts;
             latestDate = apt.created_at;
-            latestSummary = `Consultation ${apt.status.toLowerCase()} for ${formatShortDate(apt.appointment_date)}`;
+            latestSummary = t('admin.dashboard.recentActivity.consultationMeta', {
+              status: apt.status.toLowerCase(),
+              date: formatDate(apt.appointment_date),
+            });
           }
         }
 
@@ -317,7 +335,14 @@ export function AdminDashboard({
           if (ts >= latestTs) {
             latestTs = ts;
             latestDate = tx.transaction_date;
-            latestSummary = `${tx.type === 'income' ? 'Recorded income' : 'Recorded expense'}: ${formatCAD(tx.amount)}`;
+            latestSummary =
+              tx.type === 'income'
+                ? t('admin.dashboard.recentActivity.recordedIncome', {
+                    amount: formatMoney(tx.amount),
+                  })
+                : t('admin.dashboard.recentActivity.recordedExpense', {
+                    amount: formatMoney(tx.amount),
+                  });
           }
         }
 
@@ -343,7 +368,7 @@ export function AdminDashboard({
       })
       .sort((a, b) => b.timestamp - a.timestamp)
       .slice(0, 5);
-  }, [assignedClients, documents, inquiries, appointments, transactions, unverifiedByClient]);
+  }, [assignedClients, documents, inquiries, appointments, transactions, unverifiedByClient, t]);
 
   const totalPendingTasks =
     pendingDocs.length + pendingAppointments.length + openInquiries.length + unverifiedTransactions.length;
@@ -372,7 +397,7 @@ export function AdminDashboard({
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Overview" />
+      <PageHeader title={t('admin.dashboard.title')} />
 
       {/* Connected Interactive Overview KPI Cards */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
@@ -389,7 +414,7 @@ export function AdminDashboard({
             <ArrowUpRight className="h-4 w-4 text-[#356355] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#11332B] dark:text-[#86BFA9] dark:group-hover:text-[#D9B66F]" />
           </div>
           <p className="mt-3.5 text-xs font-semibold text-[#1D4A3E] dark:text-[#B9D9CB]">
-            Assigned Clients
+            {t('admin.dashboard.kpi.assignedClients')}
           </p>
           <div className="mt-1 flex items-end justify-between gap-2">
             <p className="tabular-nums text-2xl font-bold text-[#11332B] dark:text-[#96E6C6]">
@@ -401,7 +426,7 @@ export function AdminDashboard({
             />
           </div>
           <p className="mt-1.5 text-xs text-[#3C6659] dark:text-[#9AB9AC]">
-            Open client directory
+            {t('admin.dashboard.kpi.openClients')}
           </p>
         </button>
 
@@ -418,7 +443,7 @@ export function AdminDashboard({
             <ArrowUpRight className="h-4 w-4 text-[#876421] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#5B400F] dark:text-[#D1B26D] dark:group-hover:text-[#F4E0AE]" />
           </div>
           <p className="mt-3.5 text-xs font-semibold text-[#634813] dark:text-[#E6CF99]">
-            Documents Awaiting Review
+            {t('admin.dashboard.kpi.awaitingReview')}
           </p>
           <div className="mt-1 flex items-end justify-between gap-2">
             <p className="tabular-nums text-2xl font-bold text-[#7A5410] dark:text-[#E8C97E]">
@@ -430,7 +455,7 @@ export function AdminDashboard({
             />
           </div>
           <p className="mt-1.5 text-xs text-[#735A28] dark:text-[#C5B386]">
-            Open pending review queue
+            {t('admin.dashboard.kpi.openReviewQueue')}
           </p>
         </button>
 
@@ -447,7 +472,7 @@ export function AdminDashboard({
             <ArrowUpRight className="h-4 w-4 text-[#346E69] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#12403C] dark:text-[#86C7C2] dark:group-hover:text-[#D9B66F]" />
           </div>
           <p className="mt-3.5 text-xs font-semibold text-[#1B4B47] dark:text-[#B4DCD9]">
-            Pending Appointments
+            {t('admin.dashboard.kpi.pendingAppointments')}
           </p>
           <div className="mt-1 flex items-end justify-between gap-2">
             <p className="tabular-nums text-2xl font-bold text-[#123A37] dark:text-[#92E3DC]">
@@ -459,7 +484,7 @@ export function AdminDashboard({
             />
           </div>
           <p className="mt-1.5 text-xs text-[#396763] dark:text-[#96BDB9]">
-            Review pending requests
+            {t('admin.dashboard.kpi.reviewAppointments')}
           </p>
         </button>
 
@@ -476,7 +501,7 @@ export function AdminDashboard({
             <ArrowUpRight className="h-4 w-4 text-[#8E5624] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#5E3512] dark:text-[#DFAC7C] dark:group-hover:text-[#F5D3B0]" />
           </div>
           <p className="mt-3.5 text-xs font-semibold text-[#6D3F16] dark:text-[#EBC8A6]">
-            Open Client Inquiries
+            {t('admin.dashboard.kpi.openInquiries')}
           </p>
           <div className="mt-1 flex items-end justify-between gap-2">
             <p className="tabular-nums text-2xl font-bold text-[#854914] dark:text-[#F1BE8B]">
@@ -488,7 +513,7 @@ export function AdminDashboard({
             />
           </div>
           <p className="mt-1.5 text-xs text-[#7D532E] dark:text-[#C9AD92]">
-            Filter open messages
+            {t('admin.dashboard.kpi.filterInquiries')}
           </p>
         </button>
 
@@ -510,7 +535,7 @@ export function AdminDashboard({
             <ArrowUpRight className="h-4 w-4 text-[#934535] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#5E251A] dark:text-[#E59B88] dark:group-hover:text-[#FAD0C5]" />
           </div>
           <p className="mt-3.5 text-xs font-semibold text-[#6E3426] dark:text-[#E8BDB0]">
-            Unverified Transactions
+            {t('admin.dashboard.kpi.unverifiedTransactions')}
           </p>
           <div className="mt-1 flex items-end justify-between gap-2">
             <p className="tabular-nums text-2xl font-bold text-[#9C3824] dark:text-[#F69D85]">
@@ -522,7 +547,7 @@ export function AdminDashboard({
             />
           </div>
           <p className="mt-1.5 text-xs text-[#7E473A] dark:text-[#C7A198]">
-            Verify client entries
+            {t('admin.dashboard.kpi.verifyTransactions')}
           </p>
         </button>
       </section>
@@ -536,15 +561,15 @@ export function AdminDashboard({
               <AlertCircle className="h-4 w-4 text-[#9A7124] dark:text-[#D9B66F]" />
               <div>
                 <h2 className="font-display text-base font-semibold text-[#1E2421] dark:text-[#F4F2EC]">
-                  Requires Attention
+                  {t('admin.dashboard.attention.title')}
                 </h2>
                 <p className="text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                  Priority tasks across documents, inquiries, appointments, and unverified records
+                  {t('admin.dashboard.attention.description')}
                 </p>
               </div>
             </div>
             <span className="tabular-nums text-xs font-semibold text-[#56615C] tabular-nums dark:text-[#A5B9A5]">
-              {totalPendingTasks} pending
+              {t('admin.dashboard.attention.pendingCount', { count: totalPendingTasks })}
             </span>
           </div>
 
@@ -554,10 +579,10 @@ export function AdminDashboard({
                 <CheckCircle2 className="h-5 w-5" />
               </span>
               <p className="mt-3 text-sm font-semibold text-[#1E2421] dark:text-[#F4F2EC]">
-                All administrative queues are clear
+                {t('admin.dashboard.attention.emptyTitle')}
               </p>
               <p className="mt-1 max-w-sm text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                Every assigned client document, inquiry, consultation request, and transaction is currently up to date.
+                {t('admin.dashboard.attention.emptyDescription')}
               </p>
             </div>
           ) : (
@@ -610,7 +635,7 @@ export function AdminDashboard({
               <div className="flex items-center gap-2">
                 <Users className="h-4 w-4 text-[#173D35] dark:text-[#D9B66F]" />
                 <h2 className="font-display text-sm font-semibold text-[#1E2421] dark:text-[#F4F2EC]">
-                  Recent Client Activity
+                  {t('admin.dashboard.recentActivity.title')}
                 </h2>
               </div>
               <button
@@ -618,14 +643,14 @@ export function AdminDashboard({
                 onClick={() => onNavigate('admin-clients')}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#173D35] hover:underline dark:text-[#D9B66F] whitespace-nowrap"
               >
-                View All Clients
+                {t('admin.dashboard.recentActivity.viewAll')}
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
             </div>
 
             {recentClientActivity.length === 0 ? (
               <p className="p-5 text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                No assigned clients found for your administrator account yet.
+                {t('admin.dashboard.recentActivity.empty')}
               </p>
             ) : (
               <ul className="divide-y divide-[#EFECE4] dark:divide-[#1E332D]">
@@ -649,13 +674,13 @@ export function AdminDashboard({
                           </span>
                         </div>
                         <p className="mt-0.5 truncate text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                          {summary} · {formatShortDate(date)}
+                          {summary} · {formatDate(date)}
                         </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
                         {pendingCount > 0 && (
                           <span className="tabular-nums text-[11px] font-semibold text-[#9C6F1E] dark:text-[#D9B66F]">
-                            {pendingCount} open
+                            {t('admin.dashboard.recentActivity.openCount', { count: pendingCount })}
                           </span>
                         )}
                         <ArrowUpRight className="h-3.5 w-3.5 text-[#85918B] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#173D35] dark:group-hover:text-[#D9B66F]" />
@@ -672,7 +697,7 @@ export function AdminDashboard({
               <div className="flex items-center gap-2">
                 <Activity className="h-4 w-4 text-[#173D35] dark:text-[#D9B66F]" />
                 <h2 className="font-display text-sm font-semibold text-[#1E2421] dark:text-[#F4F2EC]">
-                  Recent Audit Trail
+                  {t('admin.dashboard.auditTrail.title')}
                 </h2>
               </div>
               <button
@@ -680,13 +705,13 @@ export function AdminDashboard({
                 onClick={() => onNavigate('admin-audit')}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#173D35] hover:underline dark:text-[#D9B66F] whitespace-nowrap"
               >
-                Audit Records
+                {t('admin.dashboard.auditTrail.auditRecords')}
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
             </div>
             {auditLogs.length === 0 ? (
               <p className="p-5 text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                No audit events recorded yet.
+                {t('admin.dashboard.auditTrail.empty')}
               </p>
             ) : (
               <ul className="divide-y divide-[#EFECE4] dark:divide-[#1E332D]">
@@ -696,7 +721,7 @@ export function AdminDashboard({
                       {log.action.replace(/_/g, ' ')}
                     </p>
                     <p className="mt-0.5 text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                      {log.actor_name || 'User'} · {formatShortDate(log.created_at)}
+                      {log.actor_name || t('admin.dashboard.auditTrail.fallbackUser')} · {formatDate(log.created_at)}
                     </p>
                   </li>
                 ))}

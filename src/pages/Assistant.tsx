@@ -35,7 +35,7 @@ export function Assistant({
   setChatMessages,
   pushToast,
 }: AssistantPageProps) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [confirmClear, setConfirmClear] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(false);
 
@@ -53,13 +53,13 @@ export function Assistant({
       await supabase.from('chat_messages').delete().eq('user_id', currentUser.id);
     }
     setChatMessages((prev) => prev.filter((m) => m.user_id !== currentUser.id));
-    pushToast('success', 'Conversation history cleared');
+    pushToast('success', t('assistantPage.toasts.clearSuccess'));
   };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
       <PageHeader
-        title="Penny Assistant"
+        title={t('assistantPage.title')}
         className="shrink-0"
         actions={
           <>
@@ -69,7 +69,7 @@ export function Assistant({
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD8CE] bg-white px-3.5 py-2 text-xs font-medium text-[#173D35] transition-colors hover:bg-[#EFECE3] dark:border-[#2A443D] dark:bg-[#132420] dark:text-[#F4F2EC] dark:hover:bg-[#1F3A34] whitespace-nowrap"
             >
               <BookOpen className="h-3.5 w-3.5" />
-              Sources
+              {t('assistantPage.sources')}
             </button>
             {messages.length > 0 && (
               <button
@@ -78,7 +78,7 @@ export function Assistant({
                 className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD8CE] bg-white px-3.5 py-2 text-xs font-medium text-[#3C4641] transition-colors hover:bg-[#EFECE3] dark:border-[#2A443D] dark:bg-[#132420] dark:text-[#E5ECE8] dark:hover:bg-[#1F3A34] whitespace-nowrap"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                Clear Conversation
+                {t('assistantPage.clearConversation')}
               </button>
             )}
           </>
@@ -119,13 +119,13 @@ export function Assistant({
                   id="cra-sources-title"
                   className="font-display text-sm font-semibold text-[#173D35] dark:text-[#F4F2EC]"
                 >
-                  Approved CRA Reference Library
+                  {t('assistantPage.craLibrary')}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSourcesOpen(false)}
-                aria-label="Close sources panel"
+                aria-label={t('assistantPage.closeSources')}
                 className="rounded-lg p-1.5 text-[#56615C] transition-colors hover:bg-[#F7F5EF] hover:text-[#173D35] dark:text-[#A5B9A5] dark:hover:bg-[#1C332D] dark:hover:text-white"
               >
                 <X className="h-4 w-4" />
@@ -145,14 +145,14 @@ export function Assistant({
                       rel="noopener noreferrer"
                       className="inline-flex items-start gap-1 text-sm font-medium text-[#173D35] hover:underline dark:text-[#F4F2EC] dark:hover:text-[#D9B66F]"
                     >
-                      <span>{ref.title}</span>
+                      <span>{(i18n.language.startsWith('fr') && ref.titleFr) ? ref.titleFr : ref.title}</span>
                       <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     </a>
                     <p className="mt-0.5 text-[11px] text-[#6B7671] dark:text-[#A5B9A5]">
                       {ref.category} · Tax Years {ref.taxYear}
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-[#56615C] dark:text-[#B3C1BA]">
-                      {ref.summary}
+                      {(i18n.language.startsWith('fr') && ref.summaryFr) ? ref.summaryFr : ref.summary}
                     </p>
                   </li>
                 ))}
@@ -164,9 +164,9 @@ export function Assistant({
 
       <ConfirmDialog
         open={confirmClear}
-        title="Clear Conversation with Penny?"
-        description="This removes your saved chat messages for this account. Your financial ledger and documents will not be affected."
-        confirmLabel="Clear Messages"
+        title={t('assistantPage.clearTitle')}
+        description={t('assistantPage.clearDescription')}
+        confirmLabel={t('assistantPage.clearMessages')}
         destructive
         onCancel={() => setConfirmClear(false)}
         onConfirm={async () => {

@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import {
   AlertCircle,
   ArrowLeft,
@@ -38,36 +40,36 @@ interface PasswordRequirement {
   met: boolean;
 }
 
-function evaluatePasswordRequirements(value: string): PasswordRequirement[] {
+function evaluatePasswordRequirements(value: string, t: TFunction): PasswordRequirement[] {
   return [
     {
       id: 'length',
-      label: 'Minimum 12 characters',
-      shortLabel: 'at least 12 characters',
+      label: t('account.auth.reqLength'),
+      shortLabel: t('account.auth.reqLengthShort'),
       met: value.length >= 12,
     },
     {
       id: 'uppercase',
-      label: 'At least one uppercase letter (A–Z)',
-      shortLabel: 'an uppercase letter',
+      label: t('account.auth.reqUppercase'),
+      shortLabel: t('account.auth.reqUppercaseShort'),
       met: /[A-Z]/.test(value),
     },
     {
       id: 'lowercase',
-      label: 'At least one lowercase letter (a–z)',
-      shortLabel: 'a lowercase letter',
+      label: t('account.auth.reqLowercase'),
+      shortLabel: t('account.auth.reqLowercaseShort'),
       met: /[a-z]/.test(value),
     },
     {
       id: 'number',
-      label: 'At least one number (0–9)',
-      shortLabel: 'a number',
+      label: t('account.auth.reqNumber'),
+      shortLabel: t('account.auth.reqNumberShort'),
       met: /[0-9]/.test(value),
     },
     {
       id: 'special',
-      label: 'At least one special character (!@#$%…)',
-      shortLabel: 'a special character',
+      label: t('account.auth.reqSpecial'),
+      shortLabel: t('account.auth.reqSpecialShort'),
       met: /[^A-Za-z0-9\s]/.test(value),
     },
   ];
@@ -78,6 +80,7 @@ export function AuthScreen({
   onToggleDarkMode,
   onEnterDemo,
 }: AuthScreenProps) {
+  const { t } = useTranslation();
   const [view, setView] = useState<AuthView>('login');
   const [accountType, setAccountType] = useState<RegistrationAccountType>('client');
   const [email, setEmail] = useState('');
@@ -91,15 +94,7 @@ export function AuthScreen({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  const passwordChecks = useMemo(() => evaluatePasswordRequirements(password), [password]);
-  const allPasswordRulesMet = useMemo(
-    () => passwordChecks.every((rule) => rule.met),
-    [passwordChecks],
-  );
-  const metPasswordCount = useMemo(
-    () => passwordChecks.filter((rule) => rule.met).length,
-    [passwordChecks],
-  );
+  const passwordChecks = useMemo(() => evaluatePasswordRequirements(password, t), [password, t]);
 
   const switchView = (next: AuthView) => {
     setView(next);
@@ -123,7 +118,7 @@ export function AuthScreen({
   const handlePasswordChange = (nextValue: string) => {
     setPassword(nextValue);
     if (passwordValidationError) {
-      const nextChecks = evaluatePasswordRequirements(nextValue);
+      const nextChecks = evaluatePasswordRequirements(nextValue, t);
       if (nextChecks.every((rule) => rule.met)) {
         setPasswordValidationError(null);
       }
@@ -137,23 +132,23 @@ export function AuthScreen({
     setPasswordValidationError(null);
 
     if (view === 'register' && accountType !== 'client') {
-      setErrorMsg('Administrator access is invitation-only.');
+      setErrorMsg(t('account.auth.errors.adminInviteOnly'));
       return;
     }
 
     const trimmedEmail = email.trim().toLowerCase();
     if (!trimmedEmail || !trimmedEmail.includes('@')) {
-      setErrorMsg('Please enter a valid email address.');
+      setErrorMsg(t('account.auth.errors.validEmail'));
       return;
     }
 
     if (view === 'register' && fullName.trim().length < 2) {
-      setErrorMsg('Please enter your full name.');
+      setErrorMsg(t('account.auth.errors.fullNameRequired'));
       return;
     }
 
     if (view === 'login' && password.length === 0) {
-      setErrorMsg('Please enter your password.');
+      setErrorMsg(t('account.auth.errors.passwordRequired'));
       return;
     }
 
@@ -161,18 +156,16 @@ export function AuthScreen({
       const missing = passwordChecks.filter((rule) => !rule.met);
       if (missing.length > 0) {
         const missingList = missing.map((rule) => rule.shortLabel).join(', ');
-        const validationText = `Password must include: ${missingList}.`;
+        const validationText = t('account.auth.passwordMustInclude', { missing: missingList });
         setPasswordValidationError(validationText);
         setShowPasswordInfo(true);
-        setErrorMsg('Please choose a stronger password that meets all requirements before creating your account.');
+        setErrorMsg(t('account.auth.passwordTooWeak'));
         return;
       }
     }
 
     if (!isSupabaseConfigured || !supabase) {
-      setErrorMsg(
-        'Live account sign-in is currently unavailable in this preview environment. Please use Try a demo account below.',
-      );
+      setErrorMsg(t('account.auth.errors.previewUnavailable'));
       return;
     }
 
@@ -185,9 +178,9 @@ export function AuthScreen({
         });
         if (error) {
           if (error.message.toLowerCase().includes('invalid login credentials')) {
-            setErrorMsg('Email or password is incorrect. Please check your credentials or reset your password.');
+            setErrorMsg(t('account.auth.errors.invalidCredentials'));
           } else if (error.message.toLowerCase().includes('email not confirmed')) {
-            setErrorMsg('Please confirm your email address via the verification link before signing in.');
+            setErrorMsg(t('account.auth.errors.emailNotConfirmed'));
           } else {
             setErrorMsg(error.message);
           }
@@ -205,9 +198,7 @@ export function AuthScreen({
         if (error) {
           setErrorMsg(error.message);
         } else {
-          setSuccessMsg(
-            'Account created. Check your email if verification is required, then sign in with your credentials.',
-          );
+          setSuccessMsg(t('account.auth.success.accountCreated'));
           setView('login');
           setPassword('');
           setShowPasswordInfo(false);
@@ -220,11 +211,11 @@ export function AuthScreen({
         if (error) {
           setErrorMsg(error.message);
         } else {
-          setSuccessMsg('If an account exists for that email, a password reset link has been sent.');
+          setSuccessMsg(t('account.auth.success.resetSent'));
         }
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Authentication request failed.');
+      setErrorMsg(err instanceof Error ? err.message : t('account.auth.errors.genericFailed'));
     } finally {
       setLoading(false);
     }
@@ -237,7 +228,7 @@ export function AuthScreen({
         <button
           type="button"
           onClick={onToggleDarkMode}
-          aria-label="Toggle light and dark theme"
+          aria-label={t('account.auth.toggleTheme')}
           className="rounded-xl border border-[#E5E1D8] bg-white p-2.5 text-[#56615C] transition-colors hover:bg-[#EFECE3] hover:text-[#1E2421] dark:border-[#223A34] dark:bg-[#132420] dark:text-[#A5B9A5] dark:hover:bg-[#1B332D]"
         >
           {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -261,9 +252,9 @@ export function AuthScreen({
           />
           <div className="relative flex-1 rounded-xl bg-white px-3.5 py-2.5 text-xs leading-relaxed text-[#46524D] shadow-xs border border-[#E5E1D8] dark:bg-[#192F29] dark:text-[#C5D2CB] dark:border-[#243C35]">
             <p>
-              {view === 'login' && "Hi! Sign in and I'll pick up where we left off."}
-              {view === 'register' && "Let's set up your tax year."}
-              {view === 'reset' && "No worries, let's reset your password."}
+              {view === 'login' && t('account.auth.speechBubble.login')}
+              {view === 'register' && t('account.auth.speechBubble.register')}
+              {view === 'reset' && t('account.auth.speechBubble.reset')}
             </p>
           </div>
         </div>
@@ -277,14 +268,14 @@ export function AuthScreen({
               className="mb-5 inline-flex items-center gap-1.5 text-xs font-medium text-[#56615C] transition-colors hover:text-[#173D35] dark:text-[#A5B9A5] dark:hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Back to Sign In
+              {t('account.auth.backToSignIn')}
             </button>
           )}
 
           <h2 className="font-display text-xl font-bold tracking-tight text-[#173D35] dark:text-[#F4F2EC]">
-            {view === 'login' && 'Welcome back'}
-            {view === 'register' && 'Create account'}
-            {view === 'reset' && 'Forgot password'}
+            {view === 'login' && t('account.auth.welcomeBack')}
+            {view === 'register' && t('account.auth.createAccount')}
+            {view === 'reset' && t('account.auth.forgotPassword')}
           </h2>
 
           {/* Account Type Selection (Register view only) */}
@@ -294,7 +285,7 @@ export function AuthScreen({
                 id="account-type-label"
                 className="block text-xs font-semibold uppercase tracking-wider text-[#56615C] dark:text-[#A5B9A5]"
               >
-                Account Type
+                {t('account.auth.accountType')}
               </span>
               <div
                 role="radiogroup"
@@ -313,7 +304,7 @@ export function AuthScreen({
                   }`}
                 >
                   <User className="h-3.5 w-3.5" />
-                  <span>Client</span>
+                  <span>{t('account.auth.client')}</span>
                 </button>
                 <button
                   type="button"
@@ -327,7 +318,7 @@ export function AuthScreen({
                   }`}
                 >
                   <UserCog className="h-3.5 w-3.5" />
-                  <span>Administrator</span>
+                  <span>{t('account.auth.administrator')}</span>
                 </button>
               </div>
             </div>
@@ -360,10 +351,10 @@ export function AuthScreen({
                 className="rounded-xl border border-[#E5DEC9] bg-[#FAF7EE] p-4 dark:border-[#394A3E] dark:bg-[#162721]"
               >
                 <p className="text-xs font-semibold text-[#173D35] dark:text-[#F4F2EC]">
-                  Administrator access is invitation-only.
+                  {t('account.auth.adminInviteOnly')}
                 </p>
                 <p className="mt-1 text-[11px] leading-relaxed text-[#56615C] dark:text-[#A5B9A5]">
-                  Please sign in with your provisioned administrator credentials.
+                  {t('account.auth.adminInviteOnlyDesc')}
                 </p>
               </div>
 
@@ -372,7 +363,7 @@ export function AuthScreen({
                 onClick={() => switchView('login')}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#173D35] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#1F5146] dark:bg-[#2A6B5C] dark:hover:bg-[#34806E]"
               >
-                <span>Go to Sign In</span>
+                <span>{t('account.auth.goToSignIn')}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -384,7 +375,7 @@ export function AuthScreen({
                     htmlFor="auth-fullname"
                     className="block text-xs font-medium text-[#2E3833] dark:text-[#E2EAE6]"
                   >
-                    Full Name
+                    {t('account.auth.fullName')}
                   </label>
                   <input
                     id="auth-fullname"
@@ -393,7 +384,7 @@ export function AuthScreen({
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Jordan Patel"
+                    placeholder={t('account.auth.fullNamePlaceholder')}
                     className="mt-1 w-full rounded-xl border border-[#DDD8CE] bg-white px-3 py-2 text-xs text-[#1E2421] placeholder:text-[#8E9792] transition-colors focus:border-[#173D35] focus:outline-none focus:ring-2 focus:ring-[#173D35]/15 dark:border-[#29443C] dark:bg-[#0E1C18] dark:text-[#F4F2EC] dark:focus:border-[#A5B9A5]"
                   />
                 </div>
@@ -404,7 +395,7 @@ export function AuthScreen({
                   htmlFor="auth-email"
                   className="block text-xs font-medium text-[#2E3833] dark:text-[#E2EAE6]"
                 >
-                  Email
+                  {t('account.auth.email')}
                 </label>
                 <input
                   id="auth-email"
@@ -413,7 +404,7 @@ export function AuthScreen({
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.ca"
+                  placeholder={t('account.auth.emailPlaceholder')}
                   className="mt-1 w-full rounded-xl border border-[#DDD8CE] bg-white px-3 py-2 text-xs text-[#1E2421] placeholder:text-[#8E9792] transition-colors focus:border-[#173D35] focus:outline-none focus:ring-2 focus:ring-[#173D35]/15 dark:border-[#29443C] dark:bg-[#0E1C18] dark:text-[#F4F2EC] dark:focus:border-[#A5B9A5]"
                 />
               </div>
@@ -426,7 +417,7 @@ export function AuthScreen({
                         htmlFor="auth-password"
                         className="block text-xs font-medium text-[#2E3833] dark:text-[#E2EAE6]"
                       >
-                        Password
+                        {t('account.auth.password')}
                       </label>
                       {view === 'register' && (
                         <button
@@ -434,8 +425,8 @@ export function AuthScreen({
                           onClick={() => setShowPasswordInfo((prev) => !prev)}
                           aria-expanded={showPasswordInfo}
                           aria-controls="password-requirements-panel"
-                          aria-label="View password requirements"
-                          title="Password requirements"
+                          aria-label={t('account.auth.viewPasswordRequirements')}
+                          title={t('account.auth.passwordRequirementsTitle')}
                           className="inline-flex items-center justify-center rounded-full p-0.5 text-[#7B8681] hover:text-[#173D35] dark:text-[#A5B9A5] dark:hover:text-white"
                         >
                           <Info className="h-3.5 w-3.5" />
@@ -448,7 +439,7 @@ export function AuthScreen({
                         onClick={() => switchView('reset')}
                         className="text-xs font-medium text-[#173D35] transition-colors hover:underline dark:text-[#D9B66F]"
                       >
-                        Forgot password?
+                        {t('account.auth.forgotPasswordLink')}
                       </button>
                     )}
                   </div>
@@ -462,13 +453,17 @@ export function AuthScreen({
                       minLength={view === 'register' ? 12 : undefined}
                       value={password}
                       onChange={(e) => handlePasswordChange(e.target.value)}
-                      placeholder={view === 'register' ? '12+ characters' : 'Enter password'}
+                      placeholder={
+                        view === 'register'
+                          ? t('account.auth.passwordPlaceholderRegister')
+                          : t('account.auth.passwordPlaceholderLogin')
+                      }
                       className="w-full rounded-xl border border-[#DDD8CE] bg-white py-2 pl-3 pr-9 text-xs text-[#1E2421] placeholder:text-[#8E9792] transition-colors focus:border-[#173D35] focus:outline-none focus:ring-2 focus:ring-[#173D35]/15 dark:border-[#29443C] dark:bg-[#0E1C18] dark:text-[#F4F2EC]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-label={showPassword ? t('account.auth.hidePassword') : t('account.auth.showPassword')}
                       className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[#7B8681] hover:text-[#173D35] dark:hover:text-white"
                     >
                       {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -488,7 +483,7 @@ export function AuthScreen({
                         className="mt-2.5 rounded-xl border border-[#E5E1D8] bg-[#F7F5EF] p-3 dark:border-[#223A34] dark:bg-[#0E1C18]"
                       >
                         <p className="text-[11px] font-semibold text-[#173D35] dark:text-[#F4F2EC]">
-                          Password requirements
+                          {t('account.auth.passwordRequirementsTitle')}
                         </p>
                         <ul className="mt-1.5 space-y-1">
                           {passwordChecks.map((rule) => (
@@ -520,9 +515,9 @@ export function AuthScreen({
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#173D35] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#1F5146] disabled:opacity-60 dark:bg-[#2A6B5C] dark:hover:bg-[#34806E]"
               >
                 {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                {view === 'login' && 'Sign in'}
-                {view === 'register' && 'Create account'}
-                {view === 'reset' && 'Send reset link'}
+                {view === 'login' && t('account.auth.signInBtn')}
+                {view === 'register' && t('account.auth.createAccountBtn')}
+                {view === 'reset' && t('account.auth.sendResetLinkBtn')}
               </button>
             </form>
           )}
@@ -531,24 +526,24 @@ export function AuthScreen({
           <div className="mt-5 text-center text-xs text-[#56615C] dark:text-[#A5B9A5]">
             {view === 'login' ? (
               <>
-                New to PennyWise Pro?{' '}
+                {t('account.auth.newToPennyWise')}
                 <button
                   type="button"
                   onClick={() => switchView('register')}
                   className="font-semibold text-[#173D35] hover:underline dark:text-[#D9B66F]"
                 >
-                  Create account
+                  {t('account.auth.createAccount')}
                 </button>
               </>
             ) : (
               <>
-                Already have an account?{' '}
+                {t('account.auth.alreadyHaveAccount')}
                 <button
                   type="button"
                   onClick={() => switchView('login')}
                   className="font-semibold text-[#173D35] hover:underline dark:text-[#D9B66F]"
                 >
-                  Sign in
+                  {t('account.auth.signInBtn')}
                 </button>
               </>
             )}
@@ -563,14 +558,14 @@ export function AuthScreen({
             aria-expanded={demoMenuOpen}
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#56615C] transition-colors hover:text-[#173D35] dark:text-[#A5B9A5] dark:hover:text-white"
           >
-            <span>Try a demo account</span>
+            <span>{t('account.auth.tryDemo')}</span>
             {demoMenuOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
           </button>
 
           {demoMenuOpen && (
             <div className="mt-2.5 rounded-[12px] border border-[#E5E1D8] bg-white p-3.5 text-left shadow-xs dark:border-[#223A34] dark:bg-[#132420]">
               <p className="text-[11px] leading-relaxed text-[#56615C] dark:text-[#A5B9A5]">
-                Preview PennyWise Pro with fictional Canadian sample data.
+                {t('account.auth.demoDesc')}
               </p>
               <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <button
@@ -578,7 +573,7 @@ export function AuthScreen({
                   onClick={() => onEnterDemo('client')}
                   className="flex items-center justify-between rounded-xl border border-[#E5E1D8] px-3 py-2 text-xs font-medium text-[#1E2421] transition-colors hover:bg-[#F7F5EF] dark:border-[#29443C] dark:text-[#F4F2EC] dark:hover:bg-[#1B332D]"
                 >
-                  <span>Client portal</span>
+                  <span>{t('account.auth.clientPortal')}</span>
                   <ArrowRight className="h-3 w-3 text-[#173D35] dark:text-[#D9B66F]" />
                 </button>
                 <button
@@ -586,7 +581,7 @@ export function AuthScreen({
                   onClick={() => onEnterDemo('admin')}
                   className="flex items-center justify-between rounded-xl border border-[#E5E1D8] px-3 py-2 text-xs font-medium text-[#1E2421] transition-colors hover:bg-[#F7F5EF] dark:border-[#29443C] dark:text-[#F4F2EC] dark:hover:bg-[#1B332D]"
                 >
-                  <span>Admin portal</span>
+                  <span>{t('account.auth.adminPortal')}</span>
                   <ArrowRight className="h-3 w-3 text-[#173D35] dark:text-[#D9B66F]" />
                 </button>
               </div>
@@ -597,3 +592,5 @@ export function AuthScreen({
     </div>
   );
 }
+
+export default AuthScreen;

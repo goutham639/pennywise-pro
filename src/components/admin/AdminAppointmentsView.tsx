@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Calendar, CheckCircle2, Clock, RefreshCw, X, XCircle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { APPOINTMENT_TIME_SLOTS } from '../../data/craReferences';
 import type { Appointment, AppointmentStatus, UserProfile } from '../../types';
-import { formatShortDate, getTodayIsoDate, isAppointmentPast } from '../../utils/finance';
+import { formatDate, getTodayIsoDate, isAppointmentPast } from '../../utils/finance';
 import { PageHeader } from '../shared/PageHeader';
 import { PageActionsSlot } from '../layout/TopBarContext';
 import { ConfirmDialog, EmptyState, StatusLabel } from '../shared/UiPrimitives';
@@ -28,6 +29,7 @@ export function AdminAppointmentsView({
   onRescheduleAppointment,
   onCancelAppointment,
 }: AdminAppointmentsViewProps) {
+  const { t } = useTranslation();
   const todayIso = useMemo(() => getTodayIsoDate(), []);
   const [statusFilter, setStatusFilter] = useState<AdminAppointmentFilter>(
     initialStatusFilter ?? 'all',
@@ -150,12 +152,12 @@ export function AdminAppointmentsView({
     setRescheduleError(null);
 
     if (!newTime) {
-      setRescheduleError('No available time slots remain for that date. Please pick another date.');
+      setRescheduleError(t('admin.appointments.rescheduleModal.noSlotsError'));
       return;
     }
 
     if (hasConflict(newDate, newTime, rescheduleTarget.id)) {
-      setRescheduleError('Another appointment already occupies that date and time slot.');
+      setRescheduleError(t('admin.appointments.rescheduleModal.conflictError'));
       return;
     }
 
@@ -164,7 +166,9 @@ export function AdminAppointmentsView({
       await onRescheduleAppointment(rescheduleTarget, newDate, newTime, adminNote.trim());
       setRescheduleTarget(null);
     } catch (err) {
-      setRescheduleError(err instanceof Error ? err.message : 'Unable to reschedule appointment.');
+      setRescheduleError(
+        err instanceof Error ? err.message : t('admin.appointments.rescheduleModal.generalError'),
+      );
     } finally {
       setBusyId(null);
     }
@@ -181,26 +185,28 @@ export function AdminAppointmentsView({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-sm font-semibold text-[#1E2421] dark:text-[#F4F2EC]">
-                {client?.full_name ?? 'Assigned Client'}
+                {client?.full_name ?? t('admin.appointments.fallbackClient')}
               </span>
               <span className="inline-flex items-center gap-1.5 tabular-nums text-xs text-[#56615C] tabular-nums dark:text-[#D5DDD5]">
                 <Calendar className="h-3.5 w-3.5 text-[#173D35] dark:text-[#D9B66F]" />
-                {formatShortDate(apt.appointment_date)}
+                {formatDate(apt.appointment_date)}
               </span>
               <span className="inline-flex items-center gap-1 tabular-nums text-xs text-[#56615C] tabular-nums dark:text-[#D5DDD5]">
                 <Clock className="h-3.5 w-3.5 text-[#85918B]" />
-                {apt.start_time} ({apt.duration_minutes} min)
+                {apt.start_time} {t('admin.appointments.durationMin', { duration: apt.duration_minutes })}
               </span>
               <StatusLabel status={isPast ? (apt.status === 'Cancelled' ? 'Cancelled' : 'Past') : apt.status} />
             </div>
             <p className="mt-1.5 text-sm text-[#1E2421] dark:text-[#E5ECE6]">{apt.reason}</p>
             {apt.admin_notes && (
-              <p className="mt-1 text-xs text-[#56615C] dark:text-[#A5B9A5]">Note: {apt.admin_notes}</p>
+              <p className="mt-1 text-xs text-[#56615C] dark:text-[#A5B9A5]">
+                {t('admin.appointments.notePrefix', { note: apt.admin_notes })}
+              </p>
             )}
             {conflictIfConfirmed && (
               <p className="mt-1.5 inline-flex items-center gap-1 text-xs text-[#9C6F1E] dark:text-[#D9B66F]">
                 <AlertCircle className="h-3.5 w-3.5" />
-                Conflicts with an existing booked slot — reschedule required before confirming.
+                {t('admin.appointments.conflictWarning')}
               </p>
             )}
           </div>
@@ -222,7 +228,7 @@ export function AdminAppointmentsView({
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#173D35] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1F5146] disabled:opacity-40 dark:bg-[#D9B66F] dark:text-[#122621] dark:hover:bg-[#E4C687] whitespace-nowrap"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  Confirm
+                  {t('admin.appointments.confirmBtn')}
                 </button>
               )}
               {apt.status !== 'Cancelled' && (
@@ -234,7 +240,7 @@ export function AdminAppointmentsView({
                     className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8D3C6] px-3 py-1.5 text-xs font-medium text-[#1E2421] transition-colors hover:bg-[#F7F5EF] dark:border-[#2B473F] dark:text-[#F4F2EC] dark:hover:bg-[#192F2A] whitespace-nowrap"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
-                    Reschedule
+                    {t('admin.appointments.rescheduleBtn')}
                   </button>
                   <button
                     type="button"
@@ -243,7 +249,7 @@ export function AdminAppointmentsView({
                     className="inline-flex items-center gap-1.5 rounded-xl border border-[#F0C8BE] px-3 py-1.5 text-xs font-medium text-[#B84C35] transition-colors hover:bg-[#FDF3F0] dark:border-[#6B3327] dark:text-[#F4A28C] dark:hover:bg-[#2F1814] whitespace-nowrap"
                   >
                     <XCircle className="h-3.5 w-3.5" />
-                    Cancel
+                    {t('admin.appointments.cancelBtn')}
                   </button>
                 </>
               )}
@@ -262,17 +268,17 @@ export function AdminAppointmentsView({
         <PageActionsSlot />
       </div>
       <PageHeader
-        title="Appointments"
+        title={t('admin.appointments.title')}
         actions={
           <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#E5E1D8] bg-white p-1 dark:border-[#223A34] dark:bg-[#132420]">
             {(
               [
-                { id: 'all', label: `All (${appointments.length})` },
-                { id: 'Pending', label: `Pending (${pendingCount})` },
-                { id: 'Confirmed', label: `Confirmed (${confirmedCount})` },
-                { id: 'Rescheduled', label: 'Rescheduled' },
-                { id: 'Cancelled', label: 'Cancelled' },
-                { id: 'Past', label: `Past (${pastAll.length})` },
+                { id: 'all', label: t('admin.appointments.filterAll', { count: appointments.length }) },
+                { id: 'Pending', label: t('admin.appointments.filterPending', { count: pendingCount }) },
+                { id: 'Confirmed', label: t('admin.appointments.filterConfirmed', { count: confirmedCount }) },
+                { id: 'Rescheduled', label: t('admin.appointments.filterRescheduled') },
+                { id: 'Cancelled', label: t('admin.appointments.filterCancelled') },
+                { id: 'Past', label: t('admin.appointments.filterPast', { count: pastAll.length }) },
               ] as const
             ).map((item) => (
               <button
@@ -298,15 +304,15 @@ export function AdminAppointmentsView({
             pennyMood="happy"
             title={
               appointments.length === 0
-                ? 'No appointments scheduled'
-                : `No ${statusFilter.toLowerCase()} appointments`
+                ? t('admin.appointments.emptyAllTitle')
+                : t('admin.appointments.emptyFilterTitle', { status: statusFilter.toLowerCase() })
             }
             description={
               appointments.length === 0
-                ? 'Client consultation requests for your assigned accounts will appear here.'
-                : 'Switch filters to inspect other scheduled or past consultations.'
+                ? t('admin.appointments.emptyAllDesc')
+                : t('admin.appointments.emptyFilterDesc')
             }
-            actionLabel={appointments.length > 0 && statusFilter !== 'all' ? 'Show All Appointments' : undefined}
+            actionLabel={appointments.length > 0 && statusFilter !== 'all' ? t('admin.appointments.showAllAction') : undefined}
             onAction={appointments.length > 0 && statusFilter !== 'all' ? () => setStatusFilter('all') : undefined}
           />
         </div>
@@ -316,7 +322,7 @@ export function AdminAppointmentsView({
             <div className="rounded-2xl border border-[#E5E1D8] bg-white shadow-[0_1px_2px_rgba(23,61,53,0.04)] dark:border-[#223A34] dark:bg-[#132420]">
               <div className="border-b border-[#EFECE4] px-5 py-3.5 dark:border-[#1E332D]">
                 <h2 className="font-display text-sm font-semibold text-[#173D35] dark:text-[#F4F2EC]">
-                  Upcoming ({visibleUpcoming.length})
+                  {t('admin.appointments.upcomingTitle', { count: visibleUpcoming.length })}
                 </h2>
               </div>
               <ul className="divide-y divide-[#EFECE4] dark:divide-[#1E332D]">
@@ -329,7 +335,7 @@ export function AdminAppointmentsView({
             <div className="rounded-2xl border border-[#E5E1D8] bg-white shadow-[0_1px_2px_rgba(23,61,53,0.04)] dark:border-[#223A34] dark:bg-[#132420]">
               <div className="border-b border-[#EFECE4] px-5 py-3.5 dark:border-[#1E332D]">
                 <h2 className="font-display text-sm font-semibold text-[#56615C] dark:text-[#A5B9A5]">
-                  Past ({visiblePast.length})
+                  {t('admin.appointments.pastTitle', { count: visiblePast.length })}
                 </h2>
               </div>
               <ul className="divide-y divide-[#EFECE4] dark:divide-[#1E332D]">
@@ -350,12 +356,12 @@ export function AdminAppointmentsView({
           <div className="w-full max-w-md rounded-2xl border border-[#E5E1D8] bg-white p-6 shadow-2xl dark:border-[#223A34] dark:bg-[#132420]">
             <div className="flex items-center justify-between border-b border-[#E5E1D8] pb-4 dark:border-[#223A34]">
               <h3 className="font-display text-base font-semibold text-[#1E2421] dark:text-[#F4F2EC]">
-                Reschedule Appointment
+                {t('admin.appointments.rescheduleModal.title')}
               </h3>
               <button
                 type="button"
                 onClick={() => setRescheduleTarget(null)}
-                aria-label="Close modal"
+                aria-label={t('admin.appointments.rescheduleModal.closeAria')}
                 className="rounded-lg p-1 text-[#56615C] hover:bg-[#F7F5EF] dark:text-[#A5B9A5] dark:hover:bg-[#192F2A]"
               >
                 <X className="h-4 w-4" />
@@ -370,7 +376,9 @@ export function AdminAppointmentsView({
 
             <form onSubmit={handleRescheduleSubmit} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-[#1E2421] dark:text-[#D5DDD5]">New Date</label>
+                <label className="block text-xs font-medium text-[#1E2421] dark:text-[#D5DDD5]">
+                  {t('admin.appointments.rescheduleModal.newDate')}
+                </label>
                 <input
                   type="date"
                   required
@@ -393,7 +401,9 @@ export function AdminAppointmentsView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#1E2421] dark:text-[#D5DDD5]">New Time Slot</label>
+                <label className="block text-xs font-medium text-[#1E2421] dark:text-[#D5DDD5]">
+                  {t('admin.appointments.rescheduleModal.newTime')}
+                </label>
                 <select
                   value={newTime}
                   onChange={(e) => setNewTime(e.target.value)}
@@ -402,7 +412,7 @@ export function AdminAppointmentsView({
                 >
                   {!firstAvailableRescheduleSlot && (
                     <option value="" disabled>
-                      No slots available
+                      {t('admin.appointments.rescheduleModal.noSlotsOption')}
                     </option>
                   )}
                   {APPOINTMENT_TIME_SLOTS.map((slot) => {
@@ -412,7 +422,7 @@ export function AdminAppointmentsView({
                     return (
                       <option key={slot} value={slot} disabled={taken || passed}>
                         {slot}
-                        {taken ? ' (Booked)' : passed ? ' (Passed)' : ''}
+                        {taken ? t('admin.appointments.rescheduleModal.bookedSuffix') : passed ? t('admin.appointments.rescheduleModal.passedSuffix') : ''}
                       </option>
                     );
                   })}
@@ -421,13 +431,13 @@ export function AdminAppointmentsView({
 
               <div>
                 <label className="block text-xs font-medium text-[#1E2421] dark:text-[#D5DDD5]">
-                  Note for Client (No Confidential Figures)
+                  {t('admin.appointments.rescheduleModal.noteLabel')}
                 </label>
                 <input
                   type="text"
                   value={adminNote}
                   onChange={(e) => setAdminNote(e.target.value)}
-                  placeholder="e.g., Adjusted to accommodate afternoon review"
+                  placeholder={t('admin.appointments.rescheduleModal.notePlaceholder')}
                   className="mt-1 w-full rounded-xl border border-[#D8D3C6] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2421] outline-none focus:border-[#173D35] focus:bg-white dark:border-[#2B473F] dark:bg-[#0D1916] dark:text-[#F4F2EC]"
                 />
               </div>
@@ -438,14 +448,14 @@ export function AdminAppointmentsView({
                   onClick={() => setRescheduleTarget(null)}
                   className="rounded-xl border border-[#D8D3C6] px-4 py-2 text-xs font-medium text-[#1E2421] hover:bg-[#F7F5EF] dark:border-[#2B473F] dark:text-[#F4F2EC] dark:hover:bg-[#192F2A]"
                 >
-                  Cancel
+                  {t('admin.appointments.rescheduleModal.cancelBtn')}
                 </button>
                 <button
                   type="submit"
                   disabled={!firstAvailableRescheduleSlot}
                   className="rounded-xl bg-[#173D35] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1F5146] disabled:opacity-50 dark:bg-[#D9B66F] dark:text-[#122621] dark:hover:bg-[#E4C687]"
                 >
-                  Save New Time
+                  {t('admin.appointments.rescheduleModal.saveBtn')}
                 </button>
               </div>
             </form>
@@ -455,13 +465,16 @@ export function AdminAppointmentsView({
 
       <ConfirmDialog
         open={Boolean(cancelTarget)}
-        title="Cancel Client Appointment?"
+        title={t('admin.appointments.cancelDialog.title')}
         description={
           cancelTarget
-            ? `Cancel the appointment scheduled for ${formatShortDate(cancelTarget.appointment_date)} at ${cancelTarget.start_time}? A portal notification and Resend email workflow will be triggered.`
+            ? t('admin.appointments.cancelDialog.description', {
+                date: formatDate(cancelTarget.appointment_date),
+                time: cancelTarget.start_time,
+              })
             : ''
         }
-        confirmLabel="Cancel Appointment"
+        confirmLabel={t('admin.appointments.cancelDialog.confirmLabel')}
         destructive
         onCancel={() => setCancelTarget(null)}
         onConfirm={async () => {

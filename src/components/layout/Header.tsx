@@ -44,7 +44,7 @@ export function Header({
   onLogout,
 }: HeaderProps) {
   const { title } = useTopBar();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [signOutModalOpen, setSignOutModalOpen] = useState(false);
 
@@ -76,7 +76,7 @@ export function Header({
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          aria-label="Open navigation menu"
+          aria-label={t('shell.header.openNav')}
           className="rounded-lg p-2 text-[#56615C] hover:bg-[#F7F5EF] lg:hidden dark:text-[#A5B9A5] dark:hover:bg-[#192F2A] shrink-0"
         >
           <Menu className="h-5 w-5" />
@@ -91,7 +91,7 @@ export function Header({
       <div className="flex items-center gap-2.5 shrink-0">
         {mode === 'demo' && (
           <span className="hidden text-xs font-medium text-[#9C6F1E] md:inline dark:text-[#D9B66F] whitespace-nowrap">
-            Demo Mode · Fictional Canadian Data
+            {t('shell.header.demoMode')}
           </span>
         )}
 
@@ -104,7 +104,7 @@ export function Header({
                 setUserMenuOpen(false);
                 onToggleNotifications();
               }}
-              aria-label="Open notifications"
+              aria-label={t('shell.header.openNotif')}
               aria-expanded={notificationsOpen}
               className="relative rounded-xl border border-[#E5E1D8] p-2 text-[#56615C] transition-colors hover:bg-[#F7F5EF] hover:text-[#173D35] dark:border-[#223A34] dark:text-[#A5B9A5] dark:hover:bg-[#192F2A] dark:hover:text-[#F4F2EC]"
             >
@@ -126,12 +126,14 @@ export function Header({
                   <div className="flex items-center justify-between border-b border-[#EFECE3] px-4 py-3 dark:border-[#1E352F]">
                     <div>
                       <p className="font-display text-sm font-semibold text-[#173D35] dark:text-[#F4F2EC]">
-                        Notifications
+                        {t('shell.header.notifications')}
                       </p>
                       <p className="text-[11px] text-[#6B7671] dark:text-[#A5B9A5]">
                         {unreadNotifCount > 0
-                          ? `${unreadNotifCount} unread update${unreadNotifCount === 1 ? '' : 's'}`
-                          : 'All caught up'}
+                          ? unreadNotifCount === 1
+                            ? t('shell.header.unreadUpdateOne')
+                            : t('shell.header.unreadUpdates', { count: unreadNotifCount })
+                          : t('shell.header.allCaughtUp')}
                       </p>
                     </div>
                     {unreadNotifCount > 0 && (
@@ -141,7 +143,7 @@ export function Header({
                         className="inline-flex items-center gap-1 text-xs font-medium text-[#173D35] hover:underline dark:text-[#D9B66F]"
                       >
                         <CheckCheck className="h-3.5 w-3.5" />
-                        Mark all read
+                        {t('shell.header.markAllRead')}
                       </button>
                     )}
                   </div>
@@ -149,7 +151,7 @@ export function Header({
                   <div className="max-h-80 overflow-y-auto divide-y divide-[#F2EFE8] dark:divide-[#1B312B]">
                     {notifications.length === 0 ? (
                       <div className="p-5 text-center text-xs text-[#56615C] dark:text-[#A5B9A5]">
-                        No portal notifications yet.
+                        {t('shell.header.noNotifications')}
                       </div>
                     ) : (
                       notifications.slice(0, 8).map((notif) => (
@@ -171,7 +173,7 @@ export function Header({
                                 onClick={() => void onMarkNotificationRead(notif.id)}
                                 className="text-[11px] font-medium text-[#173D35] hover:underline dark:text-[#D9B66F] whitespace-nowrap shrink-0"
                               >
-                                Mark read
+                                {t('shell.header.markRead')}
                               </button>
                             )}
                           </div>
@@ -191,7 +193,7 @@ export function Header({
                                 }}
                                 className="font-semibold text-[#173D35] hover:underline dark:text-[#D9B66F]"
                               >
-                                Upload Document
+                                {t('shell.header.uploadDoc')}
                               </button>
                             ) : (
                               <button
@@ -202,7 +204,7 @@ export function Header({
                                 }}
                                 className="font-semibold text-[#173D35] hover:underline dark:text-[#D9B66F]"
                               >
-                                View Appointments
+                                {t('shell.header.viewAppointments')}
                               </button>
                             )}
                           </div>
@@ -217,7 +219,7 @@ export function Header({
                       onClick={() => onNavigate('settings')}
                       className="text-xs font-medium text-[#173D35] hover:underline dark:text-[#D9B66F]"
                     >
-                      Manage all notifications in Account Settings
+                      {t('shell.header.manageNotifSettings')}
                     </button>
                   </div>
                 </div>
@@ -236,7 +238,7 @@ export function Header({
                 ? 'bg-[#173D35] text-white shadow-sm dark:bg-[#2A6B5C] dark:text-white'
                 : 'text-[#56615C] hover:text-[#173D35] dark:text-[#A5B9A5] dark:hover:text-[#F4F2EC]'
             }`}
-            aria-label="Switch to English"
+            aria-label={t('shell.header.switchToEnglish')}
           >
             EN
           </button>
@@ -249,7 +251,7 @@ export function Header({
                 ? 'bg-[#173D35] text-white shadow-sm dark:bg-[#2A6B5C] dark:text-white'
                 : 'text-[#56615C] hover:text-[#173D35] dark:text-[#A5B9A5] dark:hover:text-[#F4F2EC]'
             }`}
-            aria-label="Passer en français"
+            aria-label={t('shell.header.switchToFrench')}
           >
             FR
           </button>
@@ -258,7 +260,7 @@ export function Header({
         <button
           type="button"
           onClick={onToggleDarkMode}
-          aria-label="Toggle light and dark theme"
+          aria-label={t('shell.header.toggleTheme')}
           className="rounded-xl border border-[#E5E1D8] p-2 text-[#56615C] transition-colors hover:bg-[#F7F5EF] hover:text-[#173D35] dark:border-[#223A34] dark:text-[#A5B9A5] dark:hover:bg-[#192F2A] dark:hover:text-[#F4F2EC]"
         >
           {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -272,7 +274,7 @@ export function Header({
               if (notificationsOpen) onCloseNotifications();
               setUserMenuOpen((prev) => !prev);
             }}
-            aria-label="Open account menu"
+            aria-label={t('shell.header.openAccount')}
             aria-haspopup="menu"
             aria-expanded={userMenuOpen}
             className="inline-flex items-center gap-2 rounded-xl border border-[#E5E1D8] bg-[#FAF8F4] px-2.5 py-1.5 text-xs font-medium text-[#173D35] transition-colors hover:bg-[#EFECE3] dark:border-[#223A34] dark:bg-[#0E1C18] dark:text-[#F4F2EC] dark:hover:bg-[#192F2A] whitespace-nowrap shrink-0"
@@ -296,7 +298,7 @@ export function Header({
               />
               <div
                 role="menu"
-                aria-label="Account menu"
+                aria-label={t('shell.header.accountMenu')}
                 className="absolute right-0 z-40 mt-2 w-56 rounded-2xl border border-[#E5E1D8] bg-white py-1.5 shadow-xl dark:border-[#223A34] dark:bg-[#132420]"
               >
                 <div className="border-b border-[#EFECE3] px-3.5 py-2.5 dark:border-[#1E352F]">
@@ -319,7 +321,7 @@ export function Header({
                     className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-[#1E2421] transition-colors hover:bg-[#F7F5EF] hover:text-[#173D35] dark:text-[#E5ECE6] dark:hover:bg-[#192F2A] dark:hover:text-[#F4F2EC]"
                   >
                     <Settings className="h-3.5 w-3.5 text-[#6B7671] dark:text-[#86A092]" />
-                    <span>Profile &amp; settings</span>
+                    <span>{t('shell.header.profileAndSettings')}</span>
                   </button>
 
                   <button
@@ -337,7 +339,7 @@ export function Header({
                   >
                     <span className="inline-flex items-center gap-2.5">
                       <Bell className="h-3.5 w-3.5 text-[#6B7671] dark:text-[#86A092]" />
-                      <span>Notifications</span>
+                      <span>{t('shell.header.notifications')}</span>
                     </span>
                     {!isAdmin && unreadNotifCount > 0 && (
                       <span className="tabular-nums text-[11px] font-semibold tabular-nums text-[#C95A49] dark:text-[#F4A28C]">
@@ -358,7 +360,7 @@ export function Header({
                     className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-[#56615C] transition-colors hover:bg-[#FDF3F0] hover:text-[#B84C35] dark:text-[#A5B9A5] dark:hover:bg-[#2F1814] dark:hover:text-[#F4A28C]"
                   >
                     <LogOut className="h-3.5 w-3.5" />
-                    <span>Sign out</span>
+                    <span>{t('shell.header.signOut')}</span>
                   </button>
                 </div>
               </div>
@@ -369,10 +371,10 @@ export function Header({
 
       <ConfirmDialog
         open={signOutModalOpen}
-        title="Sign out?"
-        description="Are you sure you want to sign out of your account?"
-        confirmLabel="Sign out"
-        cancelLabel="Cancel"
+        title={t('shell.header.signOutConfirmTitle')}
+        description={t('shell.header.signOutConfirmDesc')}
+        confirmLabel={t('shell.header.signOut')}
+        cancelLabel={t('shell.header.cancel')}
         onCancel={() => setSignOutModalOpen(false)}
         onConfirm={() => {
           setSignOutModalOpen(false);

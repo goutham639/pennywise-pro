@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import {
   BookOpen,
   ExternalLink,
@@ -51,6 +52,7 @@ interface ParsedCraDeadline {
   formattedDate: string;
   detail: string;
   timestamp: number;
+  filingDateFormatted?: string;
 }
 
 const MONTH_NAME_TO_NUMBER: Record<string, number> = {
@@ -92,11 +94,15 @@ function getUpcomingCraDeadlines(selectedTaxYear: number): ParsedCraDeadline[] {
   const allDeadlines: ParsedCraDeadline[] = [];
 
   for (const rules of Object.values(CRA_TAX_YEAR_RULES)) {
+    const filingIso = parseRuleDateToIso(rules.filingDeadline);
+    const filingDateFormatted = filingIso ? formatShortDate(filingIso) : rules.filingDeadline;
+
     const entries: Array<{
       kind: ParsedCraDeadline['kind'];
       label: string;
       rawDate: string;
       detail: string;
+      filingDateFormatted?: string;
     }> = [
       {
         kind: 'rrsp',
@@ -114,7 +120,8 @@ function getUpcomingCraDeadlines(selectedTaxYear: number): ParsedCraDeadline[] {
         kind: 'self-employed',
         label: `${rules.taxYear} self-employed T1 filing deadline`,
         rawDate: rules.selfEmployedFilingDeadline,
-        detail: `Self-employed individuals and spouses have until this date to file, while any ${rules.taxYear} balance owing is still due ${formatShortDate(parseRuleDateToIso(rules.filingDeadline) ?? rules.filingDeadline)}.`,
+        detail: `Self-employed individuals and spouses have until this date to file, while any ${rules.taxYear} balance owing is still due ${filingDateFormatted}.`,
+        filingDateFormatted,
       },
     ];
 
@@ -132,6 +139,7 @@ function getUpcomingCraDeadlines(selectedTaxYear: number): ParsedCraDeadline[] {
         formattedDate: formatShortDate(isoDate),
         detail: entry.detail,
         timestamp,
+        filingDateFormatted: entry.filingDateFormatted,
       });
     }
   }
@@ -151,26 +159,43 @@ function getUpcomingCraDeadlines(selectedTaxYear: number): ParsedCraDeadline[] {
   return (selectedYearDeadlines.length > 0 ? selectedYearDeadlines : allDeadlines).slice(0, 3);
 }
 
-function buildDeadlineFallbackTips(deadlines: ParsedCraDeadline[], language?: string): LearnTipItem[] {
+function buildDeadlineFallbackTips(
+  deadlines: ParsedCraDeadline[],
+  language: string,
+  t: TFunction,
+): LearnTipItem[] {
+  const isFr = language.startsWith('fr');
   const refById = new Map(CRA_REFERENCES.map((r) => [r.id, r]));
   const rrspRef = refById.get('cra-rrsp') ?? CRA_REFERENCES[0];
   const deadlinesRef = refById.get('cra-deadlines') ?? CRA_REFERENCES[CRA_REFERENCES.length - 1];
 
   return deadlines.slice(0, 3).map((deadline, index) => {
     const ref = deadline.kind === 'rrsp' ? rrspRef : deadlinesRef;
-    const title =
-      deadline.kind === 'rrsp'
-        ? `RRSP contribution cutoff: ${deadline.formattedDate}`
-        : deadline.kind === 'filing'
-          ? `T1 filing & payment due: ${deadline.formattedDate}`
-          : `Self-employed filing date: ${deadline.formattedDate}`;
+    const refTitle = isFr && ref.titleFr ? ref.titleFr : ref.title;
+
+    let title = '';
+    let body = '';
+
+    if (deadline.kind === 'rrsp') {
+      title = t('learn.deadlines.rrspTitle', { date: deadline.formattedDate });
+      body = t('learn.deadlines.rrspDetail', { year: deadline.taxYear });
+    } else if (deadline.kind === 'filing') {
+      title = t('learn.deadlines.filingTitle', { date: deadline.formattedDate });
+      body = t('learn.deadlines.filingDetail', { year: deadline.taxYear });
+    } else {
+      title = t('learn.deadlines.selfEmployedTitle', { date: deadline.formattedDate });
+      body = t('learn.deadlines.selfEmployedDetail', {
+        year: deadline.taxYear,
+        date: deadline.filingDateFormatted ?? deadline.formattedDate,
+      });
+    }
 
     return {
       id: `deadline-fallback-${index + 1}`,
       title,
-      body: deadline.detail,
+      body,
       referenceId: ref.id,
-      referenceTitle: ref.title,
+      referenceTitle: refTitle,
       referenceUrl: getCraReferenceUrl(ref, language),
     };
   });
@@ -224,7 +249,8 @@ export function Learn({
   selectedTaxYear,
   onAskPenny,
 }: LearnPageProps) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isFr = i18n.language.startsWith('fr');
   const [selectedCategory, setSelectedCategory] = useState<GuideCategoryFilter>('All');
   const [guideSearch, setGuideSearch] = useState('');
 
@@ -247,8 +273,8 @@ export function Learn({
   );
 
   const fallbackTips = useMemo(
-    () => buildDeadlineFallbackTips(upcomingDeadlines, i18n.language),
-    [upcomingDeadlines, i18n.language],
+    () => buildDeadlineFallbackTips(upcomingDeadlines, i18n.language, t),
+    [upcomingDeadlines, i18n.language, t],
   );
 
   const cacheKey = useMemo(() => {
@@ -256,12 +282,13 @@ export function Learn({
       profile.id,
       profile.province,
       selectedTaxYear,
+      i18n.language,
       incomeTypes.join('|'),
       missingChecklistDocs.join('|'),
       upcomingDeadlines.map((d) => `${d.id}:${d.isoDate}`).join('|'),
     ].join('::');
-    return `pennywise-pro-learn-tips:v1:${contextSignature}`;
-  }, [profile.id, profile.province, selectedTaxYear, incomeTypes, missingChecklistDocs, upcomingDeadlines]);
+    return `pennywise-pro-learn-tips:v2:${contextSignature}`;
+  }, [profile.id, profile.province, selectedTaxYear, i18n.language, incomeTypes, missingChecklistDocs, upcomingDeadlines]);
 
   const [tips, setTips] = useState<LearnTipItem[]>(() => readCachedTips(cacheKey) ?? []);
   const [loadingTips, setLoadingTips] = useState<boolean>(() => !readCachedTips(cacheKey));
@@ -322,17 +349,21 @@ export function Learn({
         return false;
       }
       if (!q) return true;
+      const title = (isFr && ref.titleFr ? ref.titleFr : ref.title).toLowerCase();
+      const summary = (isFr && ref.summaryFr ? ref.summaryFr : ref.summary).toLowerCase();
+      const catTranslated = t(`learn.categories.${ref.category}`, ref.category).toLowerCase();
       return (
-        ref.title.toLowerCase().includes(q) ||
+        title.includes(q) ||
+        summary.includes(q) ||
         normalized.toLowerCase().includes(q) ||
-        ref.summary.toLowerCase().includes(q)
+        catTranslated.includes(q)
       );
     });
-  }, [selectedCategory, guideSearch]);
+  }, [selectedCategory, guideSearch, isFr, t]);
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Learn" />
+      <PageHeader title={t('learn.pageTitle')} />
 
       {/* Section 1: Tips for you */}
       <section aria-labelledby="learn-tips-heading" className="space-y-4">
@@ -343,17 +374,17 @@ export function Learn({
               id="learn-tips-heading"
               className="font-display text-base font-semibold text-[#173D35] dark:text-[#F4F2EC]"
             >
-              Tips for you
+              {t('learn.tipsTitle')}
             </h2>
           </div>
           <span className="text-[11px] text-[#6B7671] dark:text-[#9AA9A2]">
-            General information only, not tax advice
+            {t('learn.disclaimer')}
           </span>
         </div>
 
         {loadingTips ? (
           <div
-            aria-label="Loading personalized tips"
+            aria-label={t('learn.loadingTips')}
             className="grid grid-cols-1 gap-4 md:grid-cols-3"
           >
             {[0, 1, 2].map((slot) => (
@@ -419,7 +450,7 @@ export function Learn({
               id="learn-guides-heading"
               className="font-display text-base font-semibold text-[#173D35] dark:text-[#F4F2EC]"
             >
-              Guides
+              {t('learn.guidesTitle')}
             </h2>
           </div>
 
@@ -429,15 +460,15 @@ export function Learn({
               type="text"
               value={guideSearch}
               onChange={(e) => setGuideSearch(e.target.value)}
-              placeholder="Search guides..."
-              aria-label="Search guides"
+              placeholder={t('learn.searchPlaceholder')}
+              aria-label={t('learn.searchAria')}
               className="w-full rounded-xl border border-[#DDD8CE] bg-white py-2 pl-9 pr-8 text-xs text-[#1E2421] placeholder:text-[#73827B] focus:border-[#173D35] focus:outline-none dark:border-[#29443C] dark:bg-[#132420] dark:text-white dark:placeholder:text-[#7D9489] dark:focus:border-[#D9B66F]"
             />
             {guideSearch && (
               <button
                 type="button"
                 onClick={() => setGuideSearch('')}
-                aria-label="Clear guide search"
+                aria-label={t('learn.clearSearch')}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#73827B] hover:text-[#1E2421] dark:text-[#86A092] dark:hover:text-white"
               >
                 <X className="h-3.5 w-3.5" />
@@ -449,11 +480,12 @@ export function Learn({
         {/* Category Filter Chips */}
         <div
           role="group"
-          aria-label="Filter guides by category"
+          aria-label={t('learn.filterAria')}
           className="flex flex-wrap items-center gap-2"
         >
           {GUIDE_CATEGORIES.map((category) => {
             const active = selectedCategory === category;
+            const categoryLabel = t(`learn.categories.${category}`, category);
             return (
               <button
                 key={category}
@@ -466,7 +498,7 @@ export function Learn({
                     : 'border-[#E5E1D8] bg-white text-[#4C5752] hover:border-[#173D35]/40 hover:text-[#173D35] dark:border-[#223A34] dark:bg-[#132420] dark:text-[#B9C7C0] dark:hover:border-[#D9B66F]/50 dark:hover:text-[#F4F2EC]'
                 }`}
               >
-                {category}
+                {categoryLabel}
               </button>
             );
           })}
@@ -476,7 +508,7 @@ export function Learn({
         {filteredGuides.length === 0 ? (
           <div className="rounded-2xl border border-[#E5E1D8] bg-white px-6 py-12 text-center dark:border-[#223A34] dark:bg-[#132420]">
             <p className="text-sm font-medium text-[#1E2421] dark:text-[#F4F2EC]">
-              No guides match your filter.
+              {t('learn.noGuidesMatch')}
             </p>
             <button
               type="button"
@@ -486,14 +518,16 @@ export function Learn({
               }}
               className="mt-2.5 text-xs font-medium text-[#173D35] underline underline-offset-4 hover:text-[#1F5146] dark:text-[#D9B66F]"
             >
-              Reset filters
+              {t('learn.resetFilters')}
             </button>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {filteredGuides.map((ref) => {
-              const displayCategory = normalizeCategory(ref.category);
-              const prefilledQuestion = `Can you explain "${ref.title}" and how it generally works under CRA rules?`;
+              const displayTitle = isFr && ref.titleFr ? ref.titleFr : ref.title;
+              const displaySummary = isFr && ref.summaryFr ? ref.summaryFr : ref.summary;
+              const displayCategory = t(`learn.categories.${ref.category}`, ref.category);
+              const prefilledQuestion = t('learn.askPennyQuestion', { title: displayTitle });
 
               return (
                 <article
@@ -505,13 +539,13 @@ export function Learn({
                       {displayCategory}
                     </span>
                     <h3 className="mt-1 font-display text-sm font-semibold text-[#173D35] dark:text-[#F4F2EC]">
-                      {ref.title}
+                      {displayTitle}
                     </h3>
                     <p
-                      title={ref.summary}
+                      title={displaySummary}
                       className="mt-2 line-clamp-1 text-xs text-[#4C5752] dark:text-[#B9C7C0]"
                     >
-                      {ref.summary}
+                      {displaySummary}
                     </p>
                   </div>
 
@@ -522,7 +556,7 @@ export function Learn({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-xs font-medium text-[#173D35] transition-colors hover:underline dark:text-[#D9B66F] whitespace-nowrap"
                     >
-                      <span>Read on CRA</span>
+                      <span>{t('learn.readOnCra')}</span>
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
 
@@ -532,7 +566,7 @@ export function Learn({
                       className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDD8CE] bg-[#FAF8F4] px-2.5 py-1.5 text-xs font-medium text-[#173D35] transition-colors hover:border-[#173D35]/40 hover:bg-[#F2EFE8] dark:border-[#29443C] dark:bg-[#0E1C18] dark:text-[#E5ECE8] dark:hover:border-[#D9B66F]/50 dark:hover:bg-[#1A312B] whitespace-nowrap"
                     >
                       <MessageSquare className="h-3.5 w-3.5" />
-                      <span>Ask Penny about this</span>
+                      <span>{t('learn.askPenny')}</span>
                     </button>
                   </div>
                 </article>
