@@ -287,6 +287,10 @@ export function TaxCenterView({
   }, [plannedRrspInput, recordedRrspAndCharity, rules.rrspAnnualCap]);
 
   const rrspRuleCap = Math.min(rules.rrspAnnualCap, Math.round(activeGrossIncome * 0.18 * 100) / 100);
+  // What-if slider: whole dollars from 0 to the 18%-of-income rule cap; it drives the same
+  // plannedRrspInput as the number field below, so both always agree.
+  const rrspSliderMax = Math.max(0, Math.floor(rrspRuleCap));
+  const rrspSliderValue = Math.min(Math.max(0, Math.round(effectiveRrspInput)), rrspSliderMax);
   const worksheet = useMemo(
     () =>
       calculateFederalTaxWorksheet({
@@ -808,6 +812,62 @@ export function TaxCenterView({
               ) : (
                 <p className="mt-2 tabular-nums text-sm font-semibold text-[#173D35] tabular-nums dark:text-[#8FD9B8]">
                   {t('taxCenter.activeGrossIncome')} {formatMoney(activeGrossIncome)}
+                </p>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-[#CFE6DA] bg-gradient-to-br from-[#F1F8F4] to-[#E6F2EB] p-4 dark:border-[#24463B] dark:from-[#14302A] dark:to-[#112822]">
+              <label
+                htmlFor="rrsp-what-if-slider"
+                className="block font-display text-sm font-semibold text-[#173D35] dark:text-[#E6F4EC]"
+              >
+                {t('taxCenter.whatIf.title')}
+              </label>
+              {rrspSliderMax > 0 ? (
+                <>
+                  <input
+                    id="rrsp-what-if-slider"
+                    type="range"
+                    min={0}
+                    max={rrspSliderMax}
+                    step={100}
+                    value={rrspSliderValue}
+                    onChange={(e) => setPlannedRrspInput(e.target.value)}
+                    aria-label={t('taxCenter.whatIf.sliderAria')}
+                    aria-valuetext={formatCADWhole(rrspSliderValue)}
+                    className="mt-3 h-2 w-full cursor-pointer accent-[#173D35] dark:accent-[#7CD4B2]"
+                  />
+                  <div className="mt-1 flex justify-between text-[11px] tabular-nums text-[#56615C] dark:text-[#A5B9A5]">
+                    <span>{t('taxCenter.whatIf.min')}</span>
+                    <span>{t('taxCenter.whatIf.max', { amount: formatCADWhole(rrspSliderMax) })}</span>
+                  </div>
+                  <div data-testid="rrsp-what-if-result" aria-live="polite" className="mt-3">
+                    {worksheet.illustrativeFederalReductionFromRrsp > 0 && effectiveRrspInput > 0 ? (
+                      <>
+                        <p className="text-sm font-semibold leading-snug text-[#11332B] dark:text-[#96E6C6]">
+                          {t('taxCenter.whatIf.result', {
+                            contribution: formatCADWhole(effectiveRrspInput),
+                            saving: formatCADWhole(worksheet.illustrativeFederalReductionFromRrsp),
+                          })}
+                        </p>
+                        <p className="mt-1 text-[11px] text-[#3F5A50] dark:text-[#A9C9BC]">
+                          {t('taxCenter.whatIf.perDollar', {
+                            cents: Math.round((worksheet.illustrativeFederalReductionFromRrsp / effectiveRrspInput) * 100),
+                            province: provinceName,
+                          })}
+                        </p>
+                      </>
+                    ) : (
+                      <p className="text-xs text-[#3F5A50] dark:text-[#A9C9BC]">{t('taxCenter.whatIf.resultZero')}</p>
+                    )}
+                  </div>
+                  <p className="mt-2 text-[10.5px] leading-relaxed text-[#6B7671] dark:text-[#8FA79C]">
+                    {t('taxCenter.whatIf.disclaimer')}
+                  </p>
+                </>
+              ) : (
+                <p className="mt-2 text-xs text-[#56615C] dark:text-[#A5B9A5]">
+                  {t('taxCenter.whatIf.noRoom', { year: selectedYear })}
                 </p>
               )}
             </div>
