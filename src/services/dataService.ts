@@ -528,7 +528,7 @@ export async function invokeNotificationEmail(params: {
     const body: Record<string, unknown> = {
       eventType: params.eventType,
     };
-    if (params.eventType === 'advisor_assigned') {
+    if (params.eventType === 'advisor_assigned' || params.eventType === 'missing_document_request') {
       body.clientId = params.clientId;
     } else if (params.eventType === 'appointment_updated') {
       body.appointmentId = params.appointmentId;

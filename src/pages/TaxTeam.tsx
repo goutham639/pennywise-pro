@@ -9,6 +9,7 @@ import { DEMO_ADMIN_ID } from '../data/demoData';
 import { supabase } from '../lib/supabase';
 import {
   invokeInquiryNotificationEmail,
+  invokeNotificationEmail,
   setLiveClientInquiryEmailStatus,
   submitLiveClientInquiry,
 } from '../services/dataService';
@@ -158,15 +159,33 @@ export function TaxTeam({
           reason: payload.reason,
           status: 'Pending',
         })
-        .select()
+        .select('id')
         .single();
       if (error || !data) {
         throw new Error(error?.message || t('taxTeamPage.toasts.appointmentRequestFailed'));
       }
-      setAppointments((prev) => [
-        ...prev,
-        { ...(data as Appointment), start_time: String(data.start_time).slice(0, 5) },
-      ]);
+      const newAptId = data.id as string;
+
+      const { data: fullApt } = await supabase
+        .from('appointments')
+        .select('*')
+        .eq('id', newAptId)
+        .single();
+
+      if (fullApt) {
+        setAppointments((prev) => [
+          ...prev,
+          { ...(fullApt as Appointment), start_time: String(fullApt.start_time).slice(0, 5) },
+        ]);
+      }
+
+      void invokeNotificationEmail({
+        mode: 'live',
+        clientId: currentUser.id,
+        eventType: 'appointment_updated',
+        appointmentId: newAptId,
+      }).catch(() => {});
+
       pushToast('success', t('taxTeamPage.toasts.appointmentRequestedTitle'));
       return;
     }
@@ -196,6 +215,13 @@ export function TaxTeam({
         pushToast('error', t('taxTeamPage.toasts.appointmentCancelFailedTitle'), error.message);
         return;
       }
+
+      void invokeNotificationEmail({
+        mode: 'live',
+        clientId: currentUser.id,
+        eventType: 'appointment_updated',
+        appointmentId,
+      }).catch(() => {});
     }
     setAppointments((prev) =>
       prev.map((a) => (a.id === appointmentId ? { ...a, status: 'Cancelled' } : a)),
