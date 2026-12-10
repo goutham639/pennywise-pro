@@ -25,6 +25,15 @@ export const shellEn = {
       signOutConfirmDesc: 'Are you sure you want to sign out of your account?',
       cancel: 'Cancel',
     },
+    festive: {
+      turnOn: 'Turn on holiday theme',
+      turnOff: 'Turn off holiday theme',
+      greetingTitle: 'Happy holidays from Penny!',
+      greetingBody: 'Donations and tax-loss sales must be completed by December 31 to count for {{year}}. RRSP contributions for {{year}} can be made until {{rrspDeadline}}.',
+      greetingBodyAfterYearEnd: 'The {{year}} books are closed. RRSP contributions for {{year}} can still be made until {{rrspDeadline}}.',
+      reviewTaxCenter: 'Open Tax Center',
+      dismiss: 'Dismiss holiday greeting',
+    },
     sidebar: {
       brand: 'PennyWise Pro',
       closeNav: 'Close navigation menu',
@@ -127,6 +136,15 @@ export const shellFr = {
       signOutConfirmTitle: 'Se déconnecter ?',
       signOutConfirmDesc: 'Êtes-vous certain de vouloir vous déconnecter de votre compte ?',
       cancel: 'Annuler',
+    },
+    festive: {
+      turnOn: 'Activer le thème des fêtes',
+      turnOff: 'Désactiver le thème des fêtes',
+      greetingTitle: 'Joyeuses fêtes de la part de Penny!',
+      greetingBody: 'Les dons et les ventes à perte doivent être faits au plus tard le 31 décembre pour compter en {{year}}. Les cotisations au REER pour {{year}} peuvent être versées jusqu’au {{rrspDeadline}}.',
+      greetingBodyAfterYearEnd: 'L’année {{year}} est terminée. Les cotisations au REER pour {{year}} peuvent encore être versées jusqu’au {{rrspDeadline}}.',
+      reviewTaxCenter: 'Ouvrir le Centre fiscal',
+      dismiss: 'Fermer le message des fêtes',
     },
     sidebar: {
       brand: 'PennyWise Pro',

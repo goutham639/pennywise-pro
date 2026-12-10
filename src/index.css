@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant festive (&:where(.festive, .festive *));
 
 @theme {
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -15,6 +16,7 @@
   --color-ivory-100: #EFECE3;
   --color-coral-400: #F4A28C;
   --color-gold-400: #D9B66F;
+  --color-cranberry-600: #9B1B30;
 }
 
 @layer base {
@@ -105,5 +107,73 @@
     max-width: 100% !important;
     box-shadow: none !important;
     border: none !important;
+  }
+}
+
+/* ---------- Festive (holiday) mode ---------- */
+.penny-snowfall {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 20; /* above page content, below header (25), popovers and modals */
+}
+
+.penny-snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: #B9CBBE; /* soft sage so flakes show on the ivory background */
+  box-shadow: 0 0 4px rgba(185, 203, 190, 0.6);
+  animation-name: penny-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.dark .penny-snowflake {
+  background: #F4F2EC;
+  box-shadow: 0 0 6px rgba(244, 242, 236, 0.55);
+}
+
+@keyframes penny-snow-fall {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(var(--drift, 0px), 52vh, 0);
+  }
+  100% {
+    transform: translate3d(0, 105vh, 0);
+  }
+}
+
+/* Thin cranberry / gold / forest ribbon under the header */
+.festive .penny-festive-ribbon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    #9B1B30 0 28px,
+    #D9B66F 28px 36px,
+    #1F5146 36px 64px,
+    #D9B66F 64px 72px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .penny-snowfall {
+    display: none !important;
+  }
+}
+
+@media print {
+  .penny-snowfall,
+  .penny-festive-ribbon,
+  .penny-santa-hat {
+    display: none !important;
   }
 }

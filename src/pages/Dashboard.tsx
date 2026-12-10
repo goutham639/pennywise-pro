@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { HolidayGreeting } from '../components/shared/HolidayGreeting';
 import { Plus, Upload } from 'lucide-react';
 import { ClientDashboard } from '../components/client/ClientDashboard';
 import { PageHeader } from '../components/shared/PageHeader';
@@ -97,6 +98,8 @@ export function Dashboard({
           </>
         }
       />
+
+      <HolidayGreeting onOpenTaxCenter={() => onNavigate('tax-center')} />
 
       <ClientDashboard
         profile={profile}

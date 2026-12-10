@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bell, CheckCheck, ChevronDown, LogOut, Menu, Moon, Settings, Sun } from 'lucide-react';
+import { Bell, CheckCheck, ChevronDown, LogOut, Menu, Moon, Settings, Snowflake, Sun } from 'lucide-react';
+import { toggleFestiveMode, useFestiveMode } from '../../utils/festive';
 import type { AppMode, PortalNotification, UserProfile } from '../../types';
 import { formatDisplayName, formatFirstName, formatShortDate } from '../../utils/finance';
 import { useTopBar } from './TopBarContext';
@@ -48,6 +49,7 @@ export function Header({
   const { t, i18n } = useTranslation();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [signOutModalOpen, setSignOutModalOpen] = useState(false);
+  const festive = useFestiveMode();
 
   const currentLang = i18n.language ? (i18n.language.startsWith('fr') ? 'fr' : 'en') : 'en';
 
@@ -73,6 +75,7 @@ export function Header({
 
   return (
     <header className="no-print sticky top-0 z-25 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-[#E5E1D8] bg-white/95 px-4 backdrop-blur sm:px-8 dark:border-[#223A34] dark:bg-[#132420]/95">
+      <span aria-hidden="true" className="penny-festive-ribbon" />
       <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
@@ -257,6 +260,21 @@ export function Header({
             FR
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={toggleFestiveMode}
+          aria-label={festive ? t('shell.festive.turnOff') : t('shell.festive.turnOn')}
+          aria-pressed={festive}
+          title={festive ? t('shell.festive.turnOff') : t('shell.festive.turnOn')}
+          className={`rounded-xl border p-2 transition-colors ${
+            festive
+              ? 'border-[#E8C4C9] bg-[#FBF1F2] text-[#9B1B30] hover:bg-[#F6E3E6] dark:border-[#5A2A33] dark:bg-[#2A1519] dark:text-[#F0A3AE] dark:hover:bg-[#351B20]'
+              : 'border-[#E5E1D8] text-[#56615C] hover:bg-[#F7F5EF] hover:text-[#173D35] dark:border-[#223A34] dark:text-[#A5B9A5] dark:hover:bg-[#192F2A] dark:hover:text-[#F4F2EC]'
+          }`}
+        >
+          <Snowflake className="h-4 w-4" />
+        </button>
 
         <button
           type="button"

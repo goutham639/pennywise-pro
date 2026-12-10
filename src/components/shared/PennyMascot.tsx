@@ -93,12 +93,39 @@ function PennySvgFallback({ mood, className }: { mood: PennyMood; className?: st
 }
 
 const SIZE_CLASSES = {
-  xs: 'h-9 w-9 rounded-xl',
-  sm: 'h-12 w-12 rounded-2xl',
-  md: 'h-16 w-16 rounded-2xl',
-  lg: 'h-24 w-24 rounded-3xl',
-  xl: 'h-44 w-44 sm:h-52 sm:w-52 rounded-[28px]',
+  xs: 'h-9 w-9',
+  sm: 'h-12 w-12',
+  md: 'h-16 w-16',
+  lg: 'h-24 w-24',
+  xl: 'h-44 w-44 sm:h-52 sm:w-52',
 } as const;
+
+const RADIUS_CLASSES = {
+  xs: 'rounded-xl',
+  sm: 'rounded-2xl',
+  md: 'rounded-2xl',
+  lg: 'rounded-3xl',
+  xl: 'rounded-[28px]',
+} as const;
+
+/** Small Santa hat perched on the frame's corner; only visible in festive mode. */
+function SantaHat() {
+  return (
+    <svg
+      viewBox="0 0 64 56"
+      aria-hidden="true"
+      className="penny-santa-hat pointer-events-none absolute -right-[18%] -top-[26%] z-10 hidden w-[58%] rotate-[18deg] drop-shadow-[0_2px_3px_rgba(0,0,0,0.18)] festive:block"
+    >
+      {/* hat body */}
+      <path d="M8 42 C14 22, 30 6, 46 8 C54 9, 58 16, 56 24 C52 20, 46 20, 44 26 L50 42 Z" fill="#9B1B30" />
+      <path d="M30 14 C36 10, 44 9, 50 12" stroke="#B8293F" strokeWidth="3" strokeLinecap="round" fill="none" />
+      {/* fur brim */}
+      <rect x="4" y="38" width="50" height="12" rx="6" fill="#F7F5EF" />
+      {/* pom-pom */}
+      <circle cx="56" cy="26" r="6.5" fill="#F7F5EF" />
+    </svg>
+  );
+}
 
 export function PennyMascot({
   mood,
@@ -118,21 +145,26 @@ export function PennyMascot({
 
   return (
     <div
-      className={`relative shrink-0 overflow-hidden border border-[#E5E1D8] bg-[#F7F5EF] shadow-xs dark:border-[#243C35] dark:bg-[#192F29] ${SIZE_CLASSES[size]} ${
+      className={`relative shrink-0 ${SIZE_CLASSES[size]} ${
         float ? 'penny-gentle-float' : ''
       } ${className}`}
     >
-      {imgFailed ? (
-        <PennySvgFallback mood={mood} className="h-full w-full" />
-      ) : (
-        <img
-          src={meta.src}
-          alt={altText}
-          referrerPolicy="no-referrer"
-          onError={() => setImgFailed(true)}
-          className="h-full w-full object-cover"
-        />
-      )}
+      <div
+        className={`h-full w-full overflow-hidden border border-[#E5E1D8] bg-[#F7F5EF] shadow-xs dark:border-[#243C35] dark:bg-[#192F29] ${RADIUS_CLASSES[size]}`}
+      >
+        {imgFailed ? (
+          <PennySvgFallback mood={mood} className="h-full w-full" />
+        ) : (
+          <img
+            src={meta.src}
+            alt={altText}
+            referrerPolicy="no-referrer"
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-cover"
+          />
+        )}
+      </div>
+      {size !== 'xs' && <SantaHat />}
     </div>
   );
 }
