@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import {
   AlertCircle,
@@ -262,7 +263,10 @@ export function ConfirmDialog({
 
   if (!open) return null;
 
-  return (
+  // Portal to <body>: a `fixed` overlay rendered inside an element with a
+  // backdrop-filter/transform (e.g. the sticky header) would be positioned
+  // relative to that element instead of the viewport.
+  return createPortal(
     <div
       className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#0D1916]/50 p-4 backdrop-blur-md"
       role="dialog"
@@ -302,7 +306,8 @@ export function ConfirmDialog({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
