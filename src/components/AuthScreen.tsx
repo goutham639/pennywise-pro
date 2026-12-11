@@ -22,7 +22,7 @@ import {
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { normalizeFullName } from '../utils/finance';
 import { PennyMascot } from './shared/PennyMascot';
-import { BrandMark } from './shared/UiPrimitives';
+import { AuthHero, AuthHeroDisclaimer } from './AuthHero';
 
 import i18n from '../i18n';
 
@@ -294,14 +294,10 @@ export function AuthScreen({
         </button>
       </div>
 
+      {/* Two columns on desktop: product intro (with the logo) left, sign-in right. */}
+      <div className="w-full max-w-6xl mx-auto grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+      <AuthHero />
       <div className="w-full max-w-[400px] mx-auto space-y-6">
-        {/* 1. Logo + PennyWise Pro (no tagline) */}
-        <div className="flex items-center justify-center gap-2.5">
-          <BrandMark className="h-8 w-8" />
-          <span className="font-display text-lg font-bold tracking-tight text-[#173D35] dark:text-[#F4F2EC]">
-            PennyWise Pro
-          </span>
-        </div>
 
         {/* 2. Penny mascot (~72px) with small speech bubble beside it */}
         <div className="flex items-center gap-3.5 rounded-2xl bg-white/60 p-3.5 border border-[#E5E1D8] dark:bg-[#132420]/60 dark:border-[#223A34]">
@@ -647,6 +643,8 @@ export function AuthScreen({
             </div>
           )}
         </div>
+        <AuthHeroDisclaimer className="text-center lg:hidden" />
+      </div>
       </div>
     </div>
   );

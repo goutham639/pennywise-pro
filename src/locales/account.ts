@@ -2,6 +2,18 @@ export const accountEn = {
   account: {
     auth: {
       toggleTheme: 'Toggle light and dark theme',
+      hero: {
+        title: 'Your Canadian taxes, organized all year.',
+        subtitle: 'PennyWise Pro tracks your income and expenses, reads your receipts and T4 slips, estimates your return, and connects you with a tax advisor, in English or French.',
+        disclaimer: 'Estimates only. PennyWise Pro does not file with the CRA and is not professional tax advice.',
+        sample: {
+          estimate: 'Estimated refund, 2026',
+          amount: '$1,284',
+          receipt: 'Receipt scanned: Staples, $153.58, Office supplies',
+          t4: 'T4 read: Box 14 employment income added',
+          rrsp: 'RRSP what-if: +$2,000 saves about $600',
+        },
+      },
       speechBubble: {
         login: "Hi! Sign in and I'll pick up where we left off.",
         register: "Let's set up your tax year.",
@@ -135,6 +147,18 @@ export const accountFr = {
   account: {
     auth: {
       toggleTheme: 'Basculer entre le mode clair et sombre',
+      hero: {
+        title: 'Vos impôts canadiens, organisés toute l’année.',
+        subtitle: 'PennyWise Pro suit vos revenus et dépenses, lit vos reçus et feuillets T4, estime votre déclaration et vous met en contact avec un conseiller fiscal, en français ou en anglais.',
+        disclaimer: 'Estimations seulement. PennyWise Pro ne produit aucune déclaration auprès de l’ARC et ne remplace pas un conseil fiscal professionnel.',
+        sample: {
+          estimate: 'Remboursement estimé, 2026',
+          amount: '1 284 $',
+          receipt: 'Reçu numérisé : Staples, 153,58 $, Fournitures de bureau',
+          t4: 'T4 lu : revenu d’emploi (case 14) ajouté',
+          rrsp: 'Simulation REER : +2 000 $ économise environ 600 $',
+        },
+      },
       speechBubble: {
         login: 'Bonjour ! Connectez-vous et nous reprendrons là où nous nous sommes arrêtés.',
         register: 'Configurons votre année d’imposition.',
